@@ -49,8 +49,8 @@ namespace MilenialPark.Master
         public void setConnectionString(string database, string server)
         {
             //connectionstring2 = @"uid=cradlesp_desktop;Pwd=Meraki888@;Database=" + database + ";Server=" + server;
-            connectionstring = @"User ID=sa;Password=Numero1;Database=" + database + ";Server=" + server;
-            //connectionstring = @"User ID=sa;Password=Meraki888;Database=" + database + ";Server=" + server;
+            //connectionstring = @"User ID=sa;Password=Numero1;Database=" + database + ";Server=" + server;
+            connectionstring = @"User ID=sa;Password=Meraki888;Database=" + database + ";Server=" + server;
             //connectionstring = @"User ID=sa;Password=Meraki888;Database=" + database + ";Server=" + server;
             con.ConnectionString = connectionstring;
         }

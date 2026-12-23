@@ -35,57 +35,183 @@ namespace MilenialPark.Views.Shop
 
         private void FrmCashier_Load(object sender, EventArgs e)
         {
+            ApplyGridStyle();
             hasShop();
+        }
+
+        private void ApplyGridStyle()
+        {
+            DataGridViewHelper.ApplyPOSStyle(
+                dgvShopItem,
+                true,
+                true
+            );
+
+            DataGridViewHelper.ApplyPOSStyle(
+                dgvShopItemTiket,
+                true,
+                true
+            );
+
+            DataGridViewHelper.ApplyPOSStyle(
+                dgvActivity,
+                true,
+                true
+            );
+
+
+            // Service
+            DataGridViewHelper.SizeCompact(
+                dgvShopItem,
+                80,
+                180
+            );
+
+            // Package
+            DataGridViewHelper.SizeCompact(
+                dgvShopItemTiket,
+                100,
+                420
+            );
+
+            // Activity
+            DataGridViewHelper.SizeCompact(
+                dgvActivity,
+                80,
+                220
+            );
         }
 
         public void hasShop()
         {
-            if (controllerShop.checkCashier(ClsStaticVariable.controllerUser.objUser.UserID))
+            if (ClsStaticVariable.CurrentShop == null)
             {
-                //btnCreate.Enabled = false;
-                btnEdit.Enabled = true;
-                controllerShop.getcashier(ClsStaticVariable.controllerUser.objUser.UserID);
-                if (controllerShop.objShop.ShopName.Trim() != "")
-                {
-                    parentfrm.lblShopID.Visible = true;
-                    parentfrm.lblShopName.Visible = true;
-                    parentfrm.lblMainProduct.Visible = true;
-                    parentfrm.lblAddress.Visible = true;
+                ClsFungsi.Pesan(
+                    "Universal Shop belum dimuat.",
+                    "ERROR"
+                );
 
-                    parentfrm.lblShopID.Text = controllerShop.objShop.ShopID;
-                    parentfrm.lblShopName.Text = controllerShop.objShop.ShopName;
-                    parentfrm.lblMainProduct.Text = controllerShop.objShop.MainProduct;
-                    parentfrm.lblAddress.Text = controllerShop.objShop.Address;
-                    lblShopID2.Text = controllerShop.objShop.ShopID;
-                    txtShopName.Text = controllerShop.objShop.ShopName;
-                    txtMainProduct.Text = controllerShop.objShop.MainProduct;
-                    txtAddress.Text = controllerShop.objShop.Address;
-                    getShop();
-                }
-                btnCreateShopItem.Enabled = true;
-                btnEditShopItem.Enabled = true;
-                //btnImport.Enabled = true;
-                btnDelete.Enabled = true;
-            }
-            else
-            {
-                //btnCreate.Enabled = true;
                 btnEdit.Enabled = false;
                 btnCreateShopItem.Enabled = false;
                 btnEditShopItem.Enabled = false;
-                //btnImport.Enabled = false;
                 btnDelete.Enabled = false;
+
+                return;
             }
+
+            controllerShop.objShop =
+                ClsStaticVariable.CurrentShop;
+
+            Models.ClsShop shop =
+                ClsStaticVariable.CurrentShop;
+
+            parentfrm.lblShopID.Visible = true;
+            parentfrm.lblShopName.Visible = true;
+            parentfrm.lblMainProduct.Visible = true;
+            parentfrm.lblAddress.Visible = true;
+
+            parentfrm.lblShopID.Text =
+                shop.ShopID;
+
+            parentfrm.lblShopName.Text =
+                shop.ShopName;
+
+            parentfrm.lblMainProduct.Text =
+                shop.MainProduct;
+
+            parentfrm.lblAddress.Text =
+                shop.Address;
+
+            lblShopID2.Text =
+                shop.ShopID;
+
+            txtShopName.Text =
+                shop.ShopName;
+
+            txtMainProduct.Text =
+                shop.MainProduct;
+
+            txtAddress.Text =
+                shop.Address;
+
+            btnEdit.Enabled = true;
+            btnCreateShopItem.Enabled = true;
+            btnEditShopItem.Enabled = true;
+            btnDelete.Enabled = true;
+
+            getShop();
         }
 
         public void getShop()
         {
-            bind.DataSource = controllerShop.getShopItem(lblShopID2.Text);
-            bind2.DataSource = controllerShop.getShopItemTiket(lblShopID2.Text);
-            bind3.DataSource = controllerShop.getShopItemActivity(lblShopID2.Text);
-            dgvShopItem.DataSource = bind;
-            dgvShopItemTiket.DataSource = bind2;
-            dgvActivity.DataSource = bind3;
+            bind.DataSource =
+                controllerShop.getShopItem(
+                    lblShopID2.Text
+                );
+
+            bind2.DataSource =
+                controllerShop.getShopItemTiket(
+                    lblShopID2.Text
+                );
+
+            bind3.DataSource =
+                controllerShop.getShopItemActivity(
+                    lblShopID2.Text
+                );
+
+            dgvShopItem.DataSource =
+                bind;
+
+            dgvShopItemTiket.DataSource =
+                bind2;
+
+            dgvActivity.DataSource =
+                bind3;
+
+
+            ApplyGridColumns();
+        }
+
+        private void ApplyGridColumns()
+        {
+            dgvShopItem.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
+            dgvShopItemTiket.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
+            dgvActivity.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
+
+            dgvShopItem.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+            dgvShopItemTiket.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+            dgvActivity.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+
+            dgvShopItem.MultiSelect =
+                false;
+
+            dgvShopItemTiket.MultiSelect =
+                false;
+
+            dgvActivity.MultiSelect =
+                false;
+
+
+            dgvShopItem.ReadOnly =
+                true;
+
+            dgvShopItemTiket.ReadOnly =
+                true;
+
+            dgvActivity.ReadOnly =
+                true;
         }
 
         private void btnCreateShopItem_Click(object sender, EventArgs e)
@@ -248,37 +374,67 @@ namespace MilenialPark.Views.Shop
             }
         }
 
-        private void btnDeletePackage_Click(object sender, EventArgs e)
+        private void btnDeletePackage_Click(
+    object sender,
+    EventArgs e)
         {
-            if (dgvShopItem.Rows.Count > 0)
+            if (dgvShopItemTiket.Rows.Count <= 0 ||
+                dgvShopItemTiket.CurrentRow == null)
             {
-                if (ClsStaticVariable.controllerUser.objUser.TipeUser == "Admin")
-                {
-                    DialogResult dialogResult = MessageBox.Show("Apakah anda yakin ingin menghapus data Transaksi Item  " + dgvShopItem.CurrentRow.Cells["ItemName"].Value.ToString() + " ? ", "Warning", MessageBoxButtons.YesNo);
-                    if (dialogResult == DialogResult.Yes)
-                    {
-                        ClsFungsi.Pesan(controllerShop.DeleteShopItemTiket(dgvShopItemTiket.CurrentRow.Cells["ItemID"].Value.ToString()), "INFO");
-                    }
-                    else if (dialogResult == DialogResult.No) { }
-                }
-                else
-                {
-                    MessageBox.Show("Maaf Anda Bukan Admin");
-                }
+                ClsFungsi.Pesan(
+                    "Belum ada data package.",
+                    "INFO"
+                );
 
-
-                getShop();
+                return;
             }
-            else
+
+            if (ClsStaticVariable.controllerUser
+                    .objUser.TipeUser != "Admin")
             {
-                ClsFungsi.Pesan("Toko / Stand masih belum memiliki item");
+                MessageBox.Show(
+                    "Maaf Anda Bukan Admin"
+                );
+
+                return;
             }
+
+            string itemID =
+                dgvShopItemTiket.CurrentRow
+                    .Cells["ItemID"]
+                    .Value
+                    .ToString();
+
+            string itemName =
+                dgvShopItemTiket.CurrentRow
+                    .Cells["ItemName"]
+                    .Value
+                    .ToString();
+
+            DialogResult result =
+                MessageBox.Show(
+                    "Apakah anda yakin ingin menghapus Package " +
+                    itemName + " ?",
+                    "Warning",
+                    MessageBoxButtons.YesNo
+                );
+
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+
+            ClsFungsi.Pesan(
+                controllerShop.DeleteShopItemTiket(
+                    itemID
+                ),
+                "INFO"
+            );
+
             getShop();
-
-            
         }
 
-        
+
 
         private void btnDelete_Click(object sender, EventArgs e)
         {

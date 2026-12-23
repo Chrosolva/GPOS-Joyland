@@ -317,20 +317,36 @@ namespace MilenialPark.Views
         }
 
         private void btnConn_Click(object sender, EventArgs e)
+{
+    if (ComboPort.SelectedIndex == -1)
+        return;
+
+    if (!sp.IsOpen)
+    {
+        sp.PortName =
+            ComboPort.SelectedItem.ToString();
+
+        int baudRate;
+
+        if (!int.TryParse(
+            Convert.ToString(cbxBaudRate.SelectedItem),
+            out baudRate))
         {
-            if (ComboPort.SelectedIndex == -1) return;
-
-            if (!sp.IsOpen)
-            {
-                sp.PortName = ComboPort.SelectedItem.ToString();
-                sp.Open();
-                PortStatus.Text = "Connected";
-                PortStatus.BackColor = Color.FromArgb(0, 255, 0);
-            }
-
-            sp.DataReceived -= serialPort_DataReceived;
-            sp.DataReceived += serialPort_DataReceived;
+            baudRate = 9600;
         }
+
+        sp.BaudRate = baudRate;
+
+        sp.Open();
+
+        PortStatus.Text = "Connected";
+        PortStatus.BackColor =
+            Color.FromArgb(0, 255, 0);
+    }
+
+    sp.DataReceived -= serialPort_DataReceived;
+    sp.DataReceived += serialPort_DataReceived;
+}
 
         private void btnDisc_Click(object sender, EventArgs e)
         {
@@ -376,8 +392,20 @@ namespace MilenialPark.Views
                     string adminUserId = f.VerifiedUserId;
 
                     // 2) Kirim pesan (tetap seperti sekarang)
-                    string reply = "*" + gateCodeText + "#";
-                    sp.WriteLine(reply);
+                    //string reply = "*" + gateCodeText + "#";
+                    int gateCode;
+
+                    if (!int.TryParse(gateCodeText, out gateCode))
+                    {
+                        MessageBox.Show("Gate code tidak valid.");
+                        return;
+                    }
+
+                    SendGateReply(
+                        sp,
+                        gateCode,
+                        true,
+                        "ADMIN ACCESS");
 
                     // 3) Simpan GateLog
                     controllerTrans.InsertGateLog(
@@ -807,18 +835,51 @@ namespace MilenialPark.Views
             }
         }
 
-        private void SendGateReply(SerialPort port, int gateCode, bool open, string message)
+        // STARLIGHT JCITY
+        //private void SendGateReply(SerialPort port, int gateCode, bool open, string message)
+        //{
+        //    if (port == null || !port.IsOpen) return;
+
+        //    string cmd = open ? "buka" : "tutup";
+        //    //string reply = "*" + gateCode.ToString().Replace("\r", "") + "," + cmd + "," + message + "#";
+        //    //string reply2 = "*" + gateCode.ToString().Replace("\r", "") + "#";
+        //    string reply = "*" + gateCode.ToString().Replace("\r", "") + "," + cmd + "," + message + "#";
+        //    string reply2 = gateCode.ToString().Replace("\r", "");
+        //    rtxDataIO.Text += "\n>> " + reply;
+        //    if (open)
+        //    {
+        //        //port.WriteLine(reply2);
+        //        port.Write(reply2);
+        //    }
+        //}
+
+            //JOYLAND
+        private void SendGateReply(
+    SerialPort port,
+    int gateCode,
+    bool open,
+    string message)
         {
-            if (port == null || !port.IsOpen) return;
+            if (port == null || !port.IsOpen)
+                return;
 
             string cmd = open ? "buka" : "tutup";
-            string reply = "*" + gateCode.ToString().Replace("\r", "") + "," + cmd + "," + message + "#";
-            string reply2 = "*" + gateCode.ToString().Replace("\r", "") + "#";
-            rtxDataIO.Text += "\n>> " + reply;
-            if (open)
-            {
-                port.WriteLine(reply2);
-            }
+
+            string reply =
+                "*" +
+                gateCode.ToString() +
+                "," +
+                cmd +
+                "," +
+                message +
+                "#";
+
+            rtxDataIO.AppendText(
+                Environment.NewLine +
+                ">> TX: " +
+                reply);
+
+            port.WriteLine(reply);
         }
 
         private bool TryParseGatePacket(string raw, out string payload, out int gateCode)
@@ -1173,7 +1234,11 @@ namespace MilenialPark.Views
                 // 3) Kirim command gate (format kamu: *{gateCode}#)
                 _suppressReminderPopup = true;
 
-                string cmd = "*" + gateCode.ToString() + "#";
+                string cmd =
+                            "*" +
+                            gateCode.ToString() +
+                            ",buka,SUPERVISOR ACCESS#";
+
                 sp.WriteLine(cmd);
 
                 // 4) Log ke GateLog

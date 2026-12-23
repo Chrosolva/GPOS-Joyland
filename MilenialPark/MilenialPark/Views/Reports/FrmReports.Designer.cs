@@ -59,6 +59,8 @@
             this.crViewer = new CrystalDecisions.Windows.Forms.CrystalReportViewer();
             this.panel1 = new System.Windows.Forms.Panel();
             this.label13 = new System.Windows.Forms.Label();
+            this.label10 = new System.Windows.Forms.Label();
+            this.cbxShopID = new System.Windows.Forms.ComboBox();
             this.leftpanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudAdjustmentPercentage)).BeginInit();
             this.panellabel1.SuspendLayout();
@@ -68,6 +70,10 @@
             // 
             // leftpanel
             // 
+            this.leftpanel.AutoScroll = true;
+            this.leftpanel.AutoSize = true;
+            this.leftpanel.Controls.Add(this.label10);
+            this.leftpanel.Controls.Add(this.cbxShopID);
             this.leftpanel.Controls.Add(this.cbxRoundingMode);
             this.leftpanel.Controls.Add(this.lblRound);
             this.leftpanel.Controls.Add(this.nudAdjustmentPercentage);
@@ -95,7 +101,7 @@
             this.leftpanel.Dock = System.Windows.Forms.DockStyle.Left;
             this.leftpanel.Location = new System.Drawing.Point(0, 0);
             this.leftpanel.Name = "leftpanel";
-            this.leftpanel.Size = new System.Drawing.Size(404, 731);
+            this.leftpanel.Size = new System.Drawing.Size(391, 731);
             this.leftpanel.TabIndex = 1;
             // 
             // cbxRoundingMode
@@ -381,7 +387,7 @@
             this.panellabel1.Dock = System.Windows.Forms.DockStyle.Top;
             this.panellabel1.Location = new System.Drawing.Point(0, 0);
             this.panellabel1.Name = "panellabel1";
-            this.panellabel1.Size = new System.Drawing.Size(404, 51);
+            this.panellabel1.Size = new System.Drawing.Size(391, 51);
             this.panellabel1.TabIndex = 17;
             // 
             // lblNewOrder
@@ -400,9 +406,9 @@
             this.rightpanel.Controls.Add(this.crViewer);
             this.rightpanel.Controls.Add(this.panel1);
             this.rightpanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.rightpanel.Location = new System.Drawing.Point(404, 0);
+            this.rightpanel.Location = new System.Drawing.Point(391, 0);
             this.rightpanel.Name = "rightpanel";
-            this.rightpanel.Size = new System.Drawing.Size(822, 731);
+            this.rightpanel.Size = new System.Drawing.Size(835, 731);
             this.rightpanel.TabIndex = 2;
             // 
             // crViewer
@@ -413,7 +419,7 @@
             this.crViewer.Dock = System.Windows.Forms.DockStyle.Fill;
             this.crViewer.Location = new System.Drawing.Point(0, 51);
             this.crViewer.Name = "crViewer";
-            this.crViewer.Size = new System.Drawing.Size(822, 680);
+            this.crViewer.Size = new System.Drawing.Size(835, 680);
             this.crViewer.TabIndex = 0;
             // 
             // panel1
@@ -423,7 +429,7 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(822, 51);
+            this.panel1.Size = new System.Drawing.Size(835, 51);
             this.panel1.TabIndex = 5;
             // 
             // label13
@@ -435,6 +441,32 @@
             this.label13.Size = new System.Drawing.Size(133, 25);
             this.label13.TabIndex = 35;
             this.label13.Text = "Report Viewer";
+            // 
+            // label10
+            // 
+            this.label10.AutoSize = true;
+            this.label10.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label10.Location = new System.Drawing.Point(198, 383);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(65, 21);
+            this.label10.TabIndex = 88;
+            this.label10.Text = "Shop ID";
+            // 
+            // cbxShopID
+            // 
+            this.cbxShopID.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxShopID.Font = new System.Drawing.Font("Segoe UI Light", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbxShopID.FormattingEnabled = true;
+            this.cbxShopID.Items.AddRange(new object[] {
+            "ALL",
+            "WEEKDAY",
+            "WEEKEND",
+            "ACTIVITY",
+            "TOP-UP"});
+            this.cbxShopID.Location = new System.Drawing.Point(201, 407);
+            this.cbxShopID.Name = "cbxShopID";
+            this.cbxShopID.Size = new System.Drawing.Size(184, 29);
+            this.cbxShopID.TabIndex = 87;
             // 
             // FrmReports
             // 
@@ -455,6 +487,7 @@
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -490,5 +523,7 @@
         private System.Windows.Forms.NumericUpDown nudAdjustmentPercentage;
         private System.Windows.Forms.CheckBox chkAdjustedReport;
         public System.Windows.Forms.Label lblAdjustment;
+        public System.Windows.Forms.Label label10;
+        public System.Windows.Forms.ComboBox cbxShopID;
     }
 }

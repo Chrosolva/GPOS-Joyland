@@ -41,6 +41,7 @@ namespace MilenialPark.Views.Reports
         public string PaymentTypeVal = "%%";
         public string UserIDVal = "%%";
         public string RemarksVal = "%%";
+        public string ShopIDVal = "%%";
 
         #endregion
         public FrmReports()
@@ -80,9 +81,42 @@ namespace MilenialPark.Views.Reports
 
         }
 
+        private void SetCbxShop()
+        {
+            cbxShopID.Items.Clear();
+            cbxShopID.Items.Add("ALL");
+
+            DataTable shopTable =
+                controllerShop.getListShop();
+
+            if (shopTable != null)
+            {
+                foreach (DataRow row in shopTable.Rows)
+                {
+                    cbxShopID.Items.Add(
+                        new
+                        {
+                            Text =
+                                Text =
+                                        row["ShopName"].ToString() +
+                                        " - " +
+                                        row["ShopID"].ToString(),
+                            Value =
+                                row["ShopID"].ToString()
+                        }
+                    );
+                }
+            }
+
+            cbxShopID.DisplayMember = "Text";
+            cbxShopID.ValueMember = "Value";
+            cbxShopID.SelectedIndex = 0;
+        }
+
         private void FrmReports_Load(object sender, EventArgs e)
         {
             setcbxUser();
+            SetCbxShop();
             cbxTransType.SelectedIndex = 0;
             dtpFrom.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 0, 0, 0);
             dtpTo.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 23, 59, 59);
@@ -203,40 +237,59 @@ namespace MilenialPark.Views.Reports
 
         public void setParameter()
         {
-            if (cbxTransType.SelectedIndex == 0)
+            // Transaction Type
+            TransactionTypeVal =
+                cbxTransType.SelectedIndex <= 0
+                    ? "%%"
+                    : cbxTransType.Text;
+
+
+            // Payment Type
+            PaymentTypeVal =
+                cbxPaymentType.SelectedIndex <= 0
+                    ? "%%"
+                    : cbxPaymentType.Text;
+
+
+            // Shop ID
+            if (cbxShopID.SelectedIndex <= 0)
             {
-                TransactionTypeVal = "%%";
+                ShopIDVal = "%%";
             }
             else
             {
-                TransactionTypeVal = cbxTransType.Text;
+                ShopIDVal =
+                    Convert.ToString(
+                        (cbxShopID.SelectedItem as dynamic).Value
+                    );
             }
 
-            if (cbxPaymentType.SelectedIndex == 0)
-            {
-                PaymentTypeVal = "%%";
-            }
-            else
-            {
-                PaymentTypeVal = cbxPaymentType.Text;
-            }
 
-            if (cbxUserID.SelectedIndex == 0)
+            // User ID
+            if (cbxUserID.SelectedIndex <= 0)
             {
                 UserIDVal = "%%";
             }
             else
             {
-                UserIDVal = Convert.ToString((cbxUserID.SelectedItem as dynamic).Value);
+                UserIDVal =
+                    Convert.ToString(
+                        (cbxUserID.SelectedItem as dynamic).Value
+                    );
             }
 
-            if (txtRemarks.Text.Trim().Length == 0)
+
+            // Remarks
+            if (string.IsNullOrWhiteSpace(txtRemarks.Text))
             {
                 RemarksVal = "%%";
             }
             else
             {
-                RemarksVal = "%" + txtRemarks.Text + "%";
+                RemarksVal =
+                    "%" +
+                    txtRemarks.Text.Trim() +
+                    "%";
             }
         }
 
@@ -306,6 +359,9 @@ namespace MilenialPark.Views.Reports
         {
             switch (cbxReportType.SelectedIndex)
             {
+                // =====================================================
+                // DETAIL PENDAPATAN
+                // =====================================================
                 case 0:
 
                     ds = controllerReport.LoadPendapatan(
@@ -313,17 +369,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .PrintLaporanDetailPenjualan();
+                            .PrintLaporanDetailPenjualan();
 
                     break;
 
 
+                // =====================================================
+                // PENDAPATAN GROUP
+                // =====================================================
                 case 1:
 
                     ds = controllerReport.LoadPendapatanGroup(
@@ -331,17 +391,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .LaporanPenjualan();
+                            .LaporanPenjualan();
 
                     break;
 
 
+                // =====================================================
+                // DETAIL PENJUALAN
+                // =====================================================
                 case 2:
 
                     ds = controllerReport.LoadPenjualan(
@@ -349,17 +413,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .PrintLaporanDetailPenjualan();
+                            .PrintLaporanDetailPenjualan();
 
                     break;
 
 
+                // =====================================================
+                // PENJUALAN GROUP
+                // =====================================================
                 case 3:
 
                     ds = controllerReport.LoadPenjualanGroup(
@@ -367,17 +435,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .LaporanPenjualan();
+                            .LaporanPenjualan();
 
                     break;
 
 
+                // =====================================================
+                // SUMMARY PENDAPATAN
+                // =====================================================
                 case 4:
 
                     ds = controllerReport.LoadPendapatanSummary(
@@ -385,17 +457,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .LaporanSummaryPenjualan();
+                            .LaporanSummaryPenjualan();
 
                     break;
 
 
+                // =====================================================
+                // SUMMARY PENJUALAN
+                // =====================================================
                 case 5:
 
                     ds = controllerReport.LoadPenjualanSummary(
@@ -403,17 +479,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .LaporanSummaryPenjualan();
+                            .LaporanSummaryPenjualan();
 
                     break;
 
 
+                // =====================================================
+                // SHIFT SUMMARY PENDAPATAN
+                // =====================================================
                 case 6:
 
                     ds = controllerReport.LoadPendapatanSummary(
@@ -421,17 +501,21 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .PrintShiftSummary();
+                            .PrintShiftSummary();
 
                     break;
 
 
+                // =====================================================
+                // SHIFT SUMMARY PENJUALAN
+                // =====================================================
                 case 7:
 
                     ds = controllerReport.LoadPenjualanSummary(
@@ -439,13 +523,14 @@ namespace MilenialPark.Views.Reports
                         to,
                         TransactionTypeVal,
                         PaymentTypeVal,
+                        ShopIDVal,
                         UserIDVal,
                         RemarksVal
                     );
 
                     reportDoc =
                         new MilenialPark.Reports
-                        .PrintShiftSummary();
+                            .PrintShiftSummary();
 
                     break;
 

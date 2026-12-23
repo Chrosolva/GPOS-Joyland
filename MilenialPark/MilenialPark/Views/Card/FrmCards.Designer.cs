@@ -33,8 +33,6 @@
             this.dgvPanel = new System.Windows.Forms.Panel();
             this.dgvTransacDetail = new System.Windows.Forms.DataGridView();
             this.panel2 = new System.Windows.Forms.Panel();
-            this.imgdecrease = new System.Windows.Forms.PictureBox();
-            this.imgincrease = new System.Windows.Forms.PictureBox();
             this.lblfinalbalance = new System.Windows.Forms.Label();
             this.lblInitialBalance = new System.Windows.Forms.Label();
             this.label20 = new System.Windows.Forms.Label();
@@ -48,14 +46,12 @@
             this.lblTransactionDate = new System.Windows.Forms.Label();
             this.lblTransactionID = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
-            this.btnExit = new FontAwesome.Sharp.IconButton();
             this.label13 = new System.Windows.Forms.Label();
             this.MiddlePanel = new System.Windows.Forms.Panel();
             this.cardtransactionlistpanel = new System.Windows.Forms.Panel();
             this.FLCardTransList = new System.Windows.Forms.FlowLayoutPanel();
             this.middleuppanel = new System.Windows.Forms.Panel();
             this.label9 = new System.Windows.Forms.Label();
-            this.btnFilter = new System.Windows.Forms.Button();
             this.dtpTo = new System.Windows.Forms.DateTimePicker();
             this.dtpFrom = new System.Windows.Forms.DateTimePicker();
             this.label8 = new System.Windows.Forms.Label();
@@ -64,7 +60,6 @@
             this.leftpanel = new System.Windows.Forms.Panel();
             this.TopUpPanel = new System.Windows.Forms.Panel();
             this.leftbottompanel = new System.Windows.Forms.Panel();
-            this.btnTopUpMinus = new System.Windows.Forms.Button();
             this.lblPaymentValue = new System.Windows.Forms.Label();
             this.label6 = new System.Windows.Forms.Label();
             this.label10 = new System.Windows.Forms.Label();
@@ -72,9 +67,6 @@
             this.lblFinal = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
-            this.btnBlokir = new System.Windows.Forms.Button();
-            this.btnRefund = new System.Windows.Forms.Button();
-            this.btnTopUp = new System.Windows.Forms.Button();
             this.cmbPaymentType = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
             this.NUDTotalAmount = new System.Windows.Forms.NumericUpDown();
@@ -91,15 +83,22 @@
             this.lblCardID = new System.Windows.Forms.Label();
             this.label = new System.Windows.Forms.Label();
             this.txtCardID = new System.Windows.Forms.TextBox();
+            this.imgdecrease = new System.Windows.Forms.PictureBox();
+            this.imgincrease = new System.Windows.Forms.PictureBox();
+            this.btnExit = new FontAwesome.Sharp.IconButton();
+            this.btnFilter = new System.Windows.Forms.Button();
+            this.btnTopUpMinus = new System.Windows.Forms.Button();
+            this.btnBlokir = new System.Windows.Forms.Button();
+            this.btnRefund = new System.Windows.Forms.Button();
+            this.btnTopUp = new System.Windows.Forms.Button();
             this.btnAddCard = new System.Windows.Forms.Button();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.btnBrowse = new System.Windows.Forms.Button();
+            this.btnReplaceCard = new System.Windows.Forms.Button();
             this.outerpanel.SuspendLayout();
             this.dgvPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvTransacDetail)).BeginInit();
             this.panel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.imgdecrease)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.imgincrease)).BeginInit();
             this.panel1.SuspendLayout();
             this.MiddlePanel.SuspendLayout();
             this.cardtransactionlistpanel.SuspendLayout();
@@ -111,6 +110,8 @@
             this.panellabel1.SuspendLayout();
             this.cardPanel.SuspendLayout();
             this.cardGradientPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.imgdecrease)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgincrease)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -173,26 +174,6 @@
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(510, 236);
             this.panel2.TabIndex = 3;
-            // 
-            // imgdecrease
-            // 
-            this.imgdecrease.Image = ((System.Drawing.Image)(resources.GetObject("imgdecrease.Image")));
-            this.imgdecrease.Location = new System.Drawing.Point(247, 191);
-            this.imgdecrease.Name = "imgdecrease";
-            this.imgdecrease.Size = new System.Drawing.Size(23, 23);
-            this.imgdecrease.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.imgdecrease.TabIndex = 34;
-            this.imgdecrease.TabStop = false;
-            // 
-            // imgincrease
-            // 
-            this.imgincrease.Image = ((System.Drawing.Image)(resources.GetObject("imgincrease.Image")));
-            this.imgincrease.Location = new System.Drawing.Point(247, 191);
-            this.imgincrease.Name = "imgincrease";
-            this.imgincrease.Size = new System.Drawing.Size(23, 23);
-            this.imgincrease.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.imgincrease.TabIndex = 48;
-            this.imgincrease.TabStop = false;
             // 
             // lblfinalbalance
             // 
@@ -337,21 +318,6 @@
             this.panel1.Size = new System.Drawing.Size(510, 51);
             this.panel1.TabIndex = 2;
             // 
-            // btnExit
-            // 
-            this.btnExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExit.IconChar = FontAwesome.Sharp.IconChar.WindowClose;
-            this.btnExit.IconColor = System.Drawing.Color.Gray;
-            this.btnExit.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.btnExit.IconSize = 25;
-            this.btnExit.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
-            this.btnExit.Location = new System.Drawing.Point(468, 8);
-            this.btnExit.Name = "btnExit";
-            this.btnExit.Size = new System.Drawing.Size(30, 32);
-            this.btnExit.TabIndex = 36;
-            this.btnExit.UseVisualStyleBackColor = true;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
-            // 
             // label13
             // 
             this.label13.AutoSize = true;
@@ -417,23 +383,6 @@
             this.label9.Size = new System.Drawing.Size(45, 21);
             this.label9.TabIndex = 39;
             this.label9.Text = "Filter";
-            // 
-            // btnFilter
-            // 
-            this.btnFilter.BackColor = System.Drawing.Color.White;
-            this.btnFilter.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFilter.Font = new System.Drawing.Font("Segoe UI Light", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnFilter.ForeColor = System.Drawing.Color.Gray;
-            this.btnFilter.Image = ((System.Drawing.Image)(resources.GetObject("btnFilter.Image")));
-            this.btnFilter.Location = new System.Drawing.Point(399, 63);
-            this.btnFilter.Name = "btnFilter";
-            this.btnFilter.Padding = new System.Windows.Forms.Padding(7);
-            this.btnFilter.Size = new System.Drawing.Size(45, 44);
-            this.btnFilter.TabIndex = 34;
-            this.btnFilter.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            this.btnFilter.UseVisualStyleBackColor = false;
-            this.btnFilter.Click += new System.EventHandler(this.btnFilter_Click);
             // 
             // dtpTo
             // 
@@ -509,6 +458,7 @@
             // leftbottompanel
             // 
             this.leftbottompanel.AutoScroll = true;
+            this.leftbottompanel.Controls.Add(this.btnReplaceCard);
             this.leftbottompanel.Controls.Add(this.btnTopUpMinus);
             this.leftbottompanel.Controls.Add(this.lblPaymentValue);
             this.leftbottompanel.Controls.Add(this.label6);
@@ -531,23 +481,6 @@
             this.leftbottompanel.Name = "leftbottompanel";
             this.leftbottompanel.Size = new System.Drawing.Size(397, 460);
             this.leftbottompanel.TabIndex = 15;
-            // 
-            // btnTopUpMinus
-            // 
-            this.btnTopUpMinus.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnTopUpMinus.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnTopUpMinus.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnTopUpMinus.Image = ((System.Drawing.Image)(resources.GetObject("btnTopUpMinus.Image")));
-            this.btnTopUpMinus.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnTopUpMinus.Location = new System.Drawing.Point(256, 268);
-            this.btnTopUpMinus.Name = "btnTopUpMinus";
-            this.btnTopUpMinus.Padding = new System.Windows.Forms.Padding(7);
-            this.btnTopUpMinus.Size = new System.Drawing.Size(110, 54);
-            this.btnTopUpMinus.TabIndex = 51;
-            this.btnTopUpMinus.Text = "Refund";
-            this.btnTopUpMinus.TextAlign = System.Drawing.ContentAlignment.BottomRight;
-            this.btnTopUpMinus.UseVisualStyleBackColor = true;
-            this.btnTopUpMinus.Click += new System.EventHandler(this.button1_Click);
             // 
             // lblPaymentValue
             // 
@@ -624,59 +557,6 @@
             this.label3.Size = new System.Drawing.Size(170, 21);
             this.label3.TabIndex = 44;
             this.label3.Text = "Final Balance (Saldo)  :";
-            // 
-            // btnBlokir
-            // 
-            this.btnBlokir.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnBlokir.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBlokir.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnBlokir.Image = ((System.Drawing.Image)(resources.GetObject("btnBlokir.Image")));
-            this.btnBlokir.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnBlokir.Location = new System.Drawing.Point(256, 334);
-            this.btnBlokir.Name = "btnBlokir";
-            this.btnBlokir.Padding = new System.Windows.Forms.Padding(7);
-            this.btnBlokir.Size = new System.Drawing.Size(110, 54);
-            this.btnBlokir.TabIndex = 43;
-            this.btnBlokir.Text = "Block";
-            this.btnBlokir.TextAlign = System.Drawing.ContentAlignment.BottomRight;
-            this.btnBlokir.UseVisualStyleBackColor = true;
-            this.btnBlokir.Visible = false;
-            this.btnBlokir.Click += new System.EventHandler(this.btnBlokir_Click);
-            // 
-            // btnRefund
-            // 
-            this.btnRefund.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnRefund.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRefund.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnRefund.Image = ((System.Drawing.Image)(resources.GetObject("btnRefund.Image")));
-            this.btnRefund.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnRefund.Location = new System.Drawing.Point(140, 337);
-            this.btnRefund.Name = "btnRefund";
-            this.btnRefund.Padding = new System.Windows.Forms.Padding(7);
-            this.btnRefund.Size = new System.Drawing.Size(110, 54);
-            this.btnRefund.TabIndex = 42;
-            this.btnRefund.Text = "Refund";
-            this.btnRefund.TextAlign = System.Drawing.ContentAlignment.BottomRight;
-            this.btnRefund.UseVisualStyleBackColor = true;
-            this.btnRefund.Visible = false;
-            this.btnRefund.Click += new System.EventHandler(this.btnRefund_Click);
-            // 
-            // btnTopUp
-            // 
-            this.btnTopUp.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnTopUp.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnTopUp.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnTopUp.Image = ((System.Drawing.Image)(resources.GetObject("btnTopUp.Image")));
-            this.btnTopUp.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnTopUp.Location = new System.Drawing.Point(254, 208);
-            this.btnTopUp.Name = "btnTopUp";
-            this.btnTopUp.Padding = new System.Windows.Forms.Padding(7);
-            this.btnTopUp.Size = new System.Drawing.Size(110, 54);
-            this.btnTopUp.TabIndex = 41;
-            this.btnTopUp.Text = "Top Up";
-            this.btnTopUp.TextAlign = System.Drawing.ContentAlignment.BottomRight;
-            this.btnTopUp.UseVisualStyleBackColor = true;
-            this.btnTopUp.Click += new System.EventHandler(this.btnTopUp_Click);
             // 
             // cmbPaymentType
             // 
@@ -862,6 +742,128 @@
             this.txtCardID.TabIndex = 28;
             this.txtCardID.KeyUp += new System.Windows.Forms.KeyEventHandler(this.txtCardID_KeyUp);
             // 
+            // imgdecrease
+            // 
+            this.imgdecrease.Image = ((System.Drawing.Image)(resources.GetObject("imgdecrease.Image")));
+            this.imgdecrease.Location = new System.Drawing.Point(247, 191);
+            this.imgdecrease.Name = "imgdecrease";
+            this.imgdecrease.Size = new System.Drawing.Size(23, 23);
+            this.imgdecrease.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.imgdecrease.TabIndex = 34;
+            this.imgdecrease.TabStop = false;
+            // 
+            // imgincrease
+            // 
+            this.imgincrease.Image = ((System.Drawing.Image)(resources.GetObject("imgincrease.Image")));
+            this.imgincrease.Location = new System.Drawing.Point(247, 191);
+            this.imgincrease.Name = "imgincrease";
+            this.imgincrease.Size = new System.Drawing.Size(23, 23);
+            this.imgincrease.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.imgincrease.TabIndex = 48;
+            this.imgincrease.TabStop = false;
+            // 
+            // btnExit
+            // 
+            this.btnExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnExit.IconChar = FontAwesome.Sharp.IconChar.WindowClose;
+            this.btnExit.IconColor = System.Drawing.Color.Gray;
+            this.btnExit.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnExit.IconSize = 25;
+            this.btnExit.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
+            this.btnExit.Location = new System.Drawing.Point(468, 8);
+            this.btnExit.Name = "btnExit";
+            this.btnExit.Size = new System.Drawing.Size(30, 32);
+            this.btnExit.TabIndex = 36;
+            this.btnExit.UseVisualStyleBackColor = true;
+            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
+            // 
+            // btnFilter
+            // 
+            this.btnFilter.BackColor = System.Drawing.Color.White;
+            this.btnFilter.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFilter.Font = new System.Drawing.Font("Segoe UI Light", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnFilter.ForeColor = System.Drawing.Color.Gray;
+            this.btnFilter.Image = ((System.Drawing.Image)(resources.GetObject("btnFilter.Image")));
+            this.btnFilter.Location = new System.Drawing.Point(399, 63);
+            this.btnFilter.Name = "btnFilter";
+            this.btnFilter.Padding = new System.Windows.Forms.Padding(7);
+            this.btnFilter.Size = new System.Drawing.Size(45, 44);
+            this.btnFilter.TabIndex = 34;
+            this.btnFilter.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnFilter.UseVisualStyleBackColor = false;
+            this.btnFilter.Click += new System.EventHandler(this.btnFilter_Click);
+            // 
+            // btnTopUpMinus
+            // 
+            this.btnTopUpMinus.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnTopUpMinus.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTopUpMinus.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnTopUpMinus.Image = ((System.Drawing.Image)(resources.GetObject("btnTopUpMinus.Image")));
+            this.btnTopUpMinus.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnTopUpMinus.Location = new System.Drawing.Point(256, 268);
+            this.btnTopUpMinus.Name = "btnTopUpMinus";
+            this.btnTopUpMinus.Padding = new System.Windows.Forms.Padding(7);
+            this.btnTopUpMinus.Size = new System.Drawing.Size(110, 54);
+            this.btnTopUpMinus.TabIndex = 51;
+            this.btnTopUpMinus.Text = "Refund";
+            this.btnTopUpMinus.TextAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnTopUpMinus.UseVisualStyleBackColor = true;
+            this.btnTopUpMinus.Click += new System.EventHandler(this.button1_Click);
+            // 
+            // btnBlokir
+            // 
+            this.btnBlokir.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnBlokir.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnBlokir.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnBlokir.Image = ((System.Drawing.Image)(resources.GetObject("btnBlokir.Image")));
+            this.btnBlokir.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnBlokir.Location = new System.Drawing.Point(254, 394);
+            this.btnBlokir.Name = "btnBlokir";
+            this.btnBlokir.Padding = new System.Windows.Forms.Padding(7);
+            this.btnBlokir.Size = new System.Drawing.Size(110, 54);
+            this.btnBlokir.TabIndex = 43;
+            this.btnBlokir.Text = "Block";
+            this.btnBlokir.TextAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnBlokir.UseVisualStyleBackColor = true;
+            this.btnBlokir.Visible = false;
+            this.btnBlokir.Click += new System.EventHandler(this.btnBlokir_Click);
+            // 
+            // btnRefund
+            // 
+            this.btnRefund.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnRefund.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRefund.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnRefund.Image = ((System.Drawing.Image)(resources.GetObject("btnRefund.Image")));
+            this.btnRefund.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnRefund.Location = new System.Drawing.Point(39, 394);
+            this.btnRefund.Name = "btnRefund";
+            this.btnRefund.Padding = new System.Windows.Forms.Padding(7);
+            this.btnRefund.Size = new System.Drawing.Size(110, 54);
+            this.btnRefund.TabIndex = 42;
+            this.btnRefund.Text = "Refund";
+            this.btnRefund.TextAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnRefund.UseVisualStyleBackColor = true;
+            this.btnRefund.Visible = false;
+            this.btnRefund.Click += new System.EventHandler(this.btnRefund_Click);
+            // 
+            // btnTopUp
+            // 
+            this.btnTopUp.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnTopUp.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTopUp.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnTopUp.Image = ((System.Drawing.Image)(resources.GetObject("btnTopUp.Image")));
+            this.btnTopUp.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnTopUp.Location = new System.Drawing.Point(254, 208);
+            this.btnTopUp.Name = "btnTopUp";
+            this.btnTopUp.Padding = new System.Windows.Forms.Padding(7);
+            this.btnTopUp.Size = new System.Drawing.Size(110, 54);
+            this.btnTopUp.TabIndex = 41;
+            this.btnTopUp.Text = "Top Up";
+            this.btnTopUp.TextAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnTopUp.UseVisualStyleBackColor = true;
+            this.btnTopUp.Click += new System.EventHandler(this.btnTopUp_Click);
+            // 
             // btnAddCard
             // 
             this.btnAddCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(130)))), ((int)(((byte)(68)))));
@@ -906,6 +908,22 @@
             this.btnBrowse.UseVisualStyleBackColor = false;
             this.btnBrowse.Click += new System.EventHandler(this.btnBrowse_Click);
             // 
+            // btnReplaceCard
+            // 
+            this.btnReplaceCard.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnReplaceCard.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnReplaceCard.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnReplaceCard.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnReplaceCard.Location = new System.Drawing.Point(254, 328);
+            this.btnReplaceCard.Name = "btnReplaceCard";
+            this.btnReplaceCard.Padding = new System.Windows.Forms.Padding(7);
+            this.btnReplaceCard.Size = new System.Drawing.Size(110, 54);
+            this.btnReplaceCard.TabIndex = 52;
+            this.btnReplaceCard.Text = "Change Card";
+            this.btnReplaceCard.TextAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnReplaceCard.UseVisualStyleBackColor = true;
+            this.btnReplaceCard.Click += new System.EventHandler(this.btnReplaceCard_Click);
+            // 
             // FrmCards
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -921,8 +939,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvTransacDetail)).EndInit();
             this.panel2.ResumeLayout(false);
             this.panel2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.imgdecrease)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.imgincrease)).EndInit();
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.MiddlePanel.ResumeLayout(false);
@@ -940,6 +956,8 @@
             this.cardPanel.ResumeLayout(false);
             this.cardGradientPanel.ResumeLayout(false);
             this.cardGradientPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.imgdecrease)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgincrease)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
 
@@ -1012,5 +1030,6 @@
         public System.Windows.Forms.Label label6;
         public System.Windows.Forms.Label label10;
         private System.Windows.Forms.Button btnTopUpMinus;
+        private System.Windows.Forms.Button btnReplaceCard;
     }
 }

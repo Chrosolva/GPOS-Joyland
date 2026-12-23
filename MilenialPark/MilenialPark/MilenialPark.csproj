@@ -254,6 +254,7 @@
     <Compile Include="Master\SqlServerClass.cs" />
     <Compile Include="Models\ClsCabang.cs" />
     <Compile Include="Models\ClsCard.cs" />
+    <Compile Include="Models\ClsCardReplacement.cs" />
     <Compile Include="Models\ClsExtend.cs" />
     <Compile Include="Models\ClsRFID.cs" />
     <Compile Include="Models\ClsShop.cs" />
@@ -389,6 +390,12 @@
     </Compile>
     <Compile Include="Views\Card\FrmCards.Designer.cs">
       <DependentUpon>FrmCards.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Card\FrmReplaceCard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Views\Card\FrmReplaceCard.Designer.cs">
+      <DependentUpon>FrmReplaceCard.cs</DependentUpon>
     </Compile>
     <Compile Include="Views\FormBlank.cs">
       <SubType>Form</SubType>
@@ -584,6 +591,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Views\Branch\FrmCabang.resx">
       <DependentUpon>FrmCabang.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Views\Card\FrmReplaceCard.resx">
+      <DependentUpon>FrmReplaceCard.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Views\FrmBackUPDB.resx">
       <DependentUpon>FrmBackUPDB.cs</DependentUpon>

@@ -84,9 +84,9 @@ namespace MilenialPark.Views.Transaction
             }
 
             DataGridViewHelper.ApplyPOSStyle(dgvTransTiket);
-            DataGridViewHelper.ApplyPOSStyle(dgvTransTiketDetail);
+            DataGridViewHelper.ApplyPOSStyle(dgvTransactionDetail);
             DataGridViewHelper.SizeCompact(dgvTransTiket, 100, 420);
-            DataGridViewHelper.SizeCompact(dgvTransTiketDetail, 100, 420);
+            DataGridViewHelper.SizeCompact(dgvTransactionDetail, 100, 420);
 
             dtpFrom.Value =
                 DateTime.Today;
@@ -99,6 +99,10 @@ namespace MilenialPark.Views.Transaction
 
             cbxOption.SelectedIndex = 0;
             cbxTransType.SelectedIndex = 0;
+
+            LoadShopFilter();
+
+            LoadUserFilter();
 
             ApplyUserPermission();
 
@@ -122,6 +126,77 @@ namespace MilenialPark.Views.Transaction
             btnEdit.Enabled = isAdmin;
         }
 
+        private void LoadUserFilter()
+        {
+            cbxUserID.Items.Clear();
+
+            cbxUserID.Items.Add("ALL");
+
+            if (ClsStaticVariable.CurrentShop == null)
+            {
+                cbxUserID.SelectedIndex = 0;
+                return;
+            }
+
+            DataTable dtUser =
+                controllerTrans.GetTransactionUserList(
+                    ClsStaticVariable.CurrentShop.ShopID
+                );
+
+            foreach (DataRow row in dtUser.Rows)
+            {
+                string userID =
+                    row["UserID"] == DBNull.Value
+                        ? ""
+                        : row["UserID"].ToString().Trim();
+
+                if (string.IsNullOrWhiteSpace(userID))
+                {
+                    continue;
+                }
+
+                cbxUserID.Items.Add(userID);
+            }
+
+            cbxUserID.SelectedIndex = 0;
+        }
+
+        private void LoadShopFilter()
+        {
+            cbxShopID.Items.Clear();
+
+            cbxShopID.Items.Add("ALL");
+
+            DataTable dtShop =
+                controllerTrans.GetTransactionShopList();
+
+            foreach (DataRow row in dtShop.Rows)
+            {
+                string shopID =
+                    row["ShopID"] == DBNull.Value
+                        ? ""
+                        : row["ShopID"].ToString().Trim();
+
+                if (string.IsNullOrWhiteSpace(shopID))
+                {
+                    continue;
+                }
+
+                if (!cbxShopID.Items.Contains(shopID))
+                {
+                    cbxShopID.Items.Add(shopID);
+                }
+            }
+
+            int joylandIndex =
+                cbxShopID.Items.IndexOf("ALL");
+
+            cbxShopID.SelectedIndex =
+                joylandIndex >= 0
+                    ? joylandIndex
+                    : 0;
+        }
+
         public void btnFilter_Click(
     object sender,
     EventArgs e)
@@ -137,7 +212,16 @@ namespace MilenialPark.Views.Transaction
             }
 
             string shopID =
-                ClsStaticVariable.CurrentShop.ShopID;
+    cbxShopID.SelectedItem == null
+        ? "ALL"
+        : cbxShopID.SelectedItem
+            .ToString()
+            .Trim();
+
+            if (string.IsNullOrWhiteSpace(shopID))
+            {
+                shopID = "JOYLAND";
+            }
 
             SearchCard =
                 txtCardID.Text.Trim();
@@ -149,6 +233,13 @@ namespace MilenialPark.Views.Transaction
                 cbxTransType.Text == "ALL"
                     ? "%"
                     : cbxTransType.Text;
+
+            string selectedUserID =
+                cbxUserID.SelectedItem == null
+                    ? "ALL"
+                    : cbxUserID.SelectedItem
+                        .ToString()
+                        .Trim();
 
             DateTime dateFrom =
                 new DateTime(
@@ -177,7 +268,8 @@ namespace MilenialPark.Views.Transaction
                     dateTo,
                     SearchCard,
                     searchOption,
-                    transactionType
+                    transactionType,
+                    selectedUserID
                 );
 
             bind.DataSource =
@@ -205,7 +297,7 @@ namespace MilenialPark.Views.Transaction
             }
             else
             {
-                dgvTransTiketDetail.DataSource =
+                dgvTransactionDetail.DataSource =
                     null;
 
                 bind2.DataSource =
@@ -256,7 +348,7 @@ namespace MilenialPark.Views.Transaction
                 List<string> listqrcode = new List<string>();
                 List<string> listitemname = new List<string>();
                 // get list ticket and 
-                foreach (DataGridViewRow row in dgvTransTiketDetail.Rows)
+                foreach (DataGridViewRow row in dgvTransactionDetail.Rows)
                 {
                     if (row.Cells["category"].Value.ToString() != "ACTIVITY")
                     {
@@ -340,9 +432,9 @@ namespace MilenialPark.Views.Transaction
 
         private void btnExtendTicket_Click(object sender, EventArgs e)
         {
-            if (dgvTransTiketDetail.Rows.Count > 0 && dgvTransTiketDetail.CurrentRow.Cells["OrderStatus"].Value.ToString() == "OVERTIME")
+            if (dgvTransactionDetail.Rows.Count > 0 && dgvTransactionDetail.CurrentRow.Cells["OrderStatus"].Value.ToString() == "OVERTIME")
             {
-                FrmChangeTicketStatus frmCTStatus = new FrmChangeTicketStatus(dgvTransTiketDetail.CurrentRow.Cells["TransactionID"].Value.ToString(), Convert.ToInt32(dgvTransTiketDetail.CurrentRow.Cells["NoUrut"].Value), ClsStaticVariable.CurrentShop.ShopID);
+                FrmChangeTicketStatus frmCTStatus = new FrmChangeTicketStatus(dgvTransactionDetail.CurrentRow.Cells["TransactionID"].Value.ToString(), Convert.ToInt32(dgvTransactionDetail.CurrentRow.Cells["NoUrut"].Value), ClsStaticVariable.CurrentShop.ShopID);
                 frmCTStatus.ShowDialog();
 
                 btnFilter_Click(null, null);
@@ -388,13 +480,13 @@ namespace MilenialPark.Views.Transaction
                 }
                 reportDoc.SetDataSource(ds);
 
-                FrmShowReport frmShowReport = new FrmShowReport(reportDoc);
-                FormBlank frmBlank = new FormBlank();
-                frmBlank.Show();
-                frmShowReport.ShowDialog();
-                frmBlank.Close();
+                //FrmShowReport frmShowReport = new FrmShowReport(reportDoc);
+                //FormBlank frmBlank = new FormBlank();
+                //frmBlank.Show();
+                //frmShowReport.ShowDialog();
+                //frmBlank.Close();
 
-                //reportDoc.PrintToPrinter(1, false, 0, 0);
+                reportDoc.PrintToPrinter(1, false, 0, 0);
             }
         }
 
@@ -427,7 +519,7 @@ namespace MilenialPark.Views.Transaction
 
         private void LoadSelectedTransactionDetails()
         {
-            dgvTransTiketDetail.DataSource = null;
+            dgvTransactionDetail.DataSource = null;
             bind2.DataSource = null;
             dt2.Clear();
 
@@ -490,7 +582,7 @@ namespace MilenialPark.Views.Transaction
                 );
 
             bind2.DataSource = dt2;
-            dgvTransTiketDetail.DataSource = bind2;
+            dgvTransactionDetail.DataSource = bind2;
 
             lblDetailRow.Text =
                 "Detail Count : " +
@@ -507,7 +599,7 @@ namespace MilenialPark.Views.Transaction
                 List<string> listqrcode = new List<string>();
                 List<string> listitemname = new List<string>();
                 // get list ticket and 
-                foreach (DataGridViewRow row in dgvTransTiketDetail.Rows)
+                foreach (DataGridViewRow row in dgvTransactionDetail.Rows)
                 {
                     if (row.Cells["category"].Value.ToString() != "ACTIVITY")
                     {
@@ -819,6 +911,34 @@ namespace MilenialPark.Views.Transaction
                     );
                 }
             }
+        }
+
+        private void cbxUserID_SelectedIndexChanged(
+    object sender,
+    EventArgs e)
+        {
+            if (IsHandleCreated &&
+                cbxUserID.SelectedIndex >= 0)
+            {
+                btnFilter_Click(
+                    null,
+                    null
+                );
+            }
+        }
+
+        private void cbxShopID_SelectedIndexChanged(
+    object sender,
+    EventArgs e)
+        {
+            //if (IsHandleCreated &&
+            //    cbxShopID.SelectedIndex >= 0)
+            //{
+            //    btnFilter_Click(
+            //        null,
+            //        null
+            //    );
+            //}
         }
     }
 }

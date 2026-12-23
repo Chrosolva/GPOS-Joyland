@@ -12,6 +12,7 @@ using MilenialPark.Master;
 using MilenialPark.UserControls;
 using MilenialPark.Controller;
 using MilenialPark;
+using System.IO;
 
 namespace MilenialPark.Views
 {
@@ -160,8 +161,8 @@ namespace MilenialPark.Views
             {
                 if (TipeUser == "Cashier")
                 {
-                    btnShop.Visible = true;
-                    btnOrders.Visible = true;
+                    btnShop.Visible = false;
+                    btnOrders.Visible = false;
                     btnHistory.Visible = true;
                     btnReports.Visible = true;
                 }
@@ -172,16 +173,22 @@ namespace MilenialPark.Views
                     btnCards.Visible = true;
                     btnHistory.Visible = true;
                     btnReports.Visible = true;
-                    btnOrders.Visible = true;
+                    btnOrders.Visible = false;
                 }
                 if (TipeUser == "Staf")
                 {
-                    btnHistory.Visible = true;
+                    btnHistory.Visible = false;
                     btnCards.Visible = true;
                     btnReports.Visible = true;
                     btnUserManagement.Visible = true;
                     btnCardManagement.Visible = true;
+                    btnShop.Visible = false;
+                    btnOrders.Visible = false;
                 }
+
+                btnOrders.Visible = false;
+                btnOrderTiket.Visible = false;
+                btnShop.Visible = false;
             }
         }
 
@@ -245,7 +252,45 @@ namespace MilenialPark.Views
 
         private void Mainform_Load(object sender, EventArgs e)
         {
+            DeleteOldBakFiles();
+        }
 
+        public static void DeleteOldBakFiles()
+        {
+            string backupPath = @"C:\WHNPOS\BackUp";
+
+            if (!Directory.Exists(backupPath))
+            {
+                return;
+            }
+
+            DateTime cutoffDate =
+                DateTime.Now.AddMonths(-1);
+
+            foreach (
+                string file
+                in Directory.GetFiles(
+                    backupPath,
+                    "*.bak"
+                ))
+            {
+                try
+                {
+                    FileInfo fileInfo =
+                        new FileInfo(file);
+
+                    if (fileInfo.LastWriteTime <
+                        cutoffDate)
+                    {
+                        fileInfo.Delete();
+                    }
+                }
+                catch (Exception)
+                {
+                    // Jangan hentikan aplikasi hanya karena
+                    // satu file backup gagal dihapus.
+                }
+            }
         }
 
         private void btnLogOutG_Click(object sender, EventArgs e)
