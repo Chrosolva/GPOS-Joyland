@@ -31,7 +31,7 @@ namespace MilenialPark.Views.Admin
         {
             InitializeComponent();
             // Attach event handlers that are not wired via the designer.
-            btnSave.Click += btnSave_Click;
+            //btnSave.Click += btnSave_Click;
             btnReset.Click += btnReset_Click;
             txtSearch.TextChanged += txtSearch_TextChanged;
             dgvRFIDList.CellClick += dgvRFIDList_CellClick;

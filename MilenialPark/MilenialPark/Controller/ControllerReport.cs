@@ -229,34 +229,162 @@ namespace MilenialPark.Controller
             return ds;
         }
 
-        public DataSet LoadTransactionReceipt2(string TransactionID, string ShopID, DateTime StartDate, DateTime EndDate)
+
+        public DataSet LoadTransactionReceipt2(
+            string TransactionID,
+            string ShopID,
+            DateTime StartDate,
+            DateTime EndDate)
         {
-            string functionname = "";
-            string sub3 = TransactionID.Substring(0, 3);
-            if (sub3 == "TRT" || sub3 == "EX-")
+            string sub3 = TransactionID.Length >= 3
+                ? TransactionID.Substring(0, 3).ToUpperInvariant()
+                : "";
+
+            bool isTicket = sub3 == "TRT" || sub3 == "EX-";
+
+            string id = ClsFungsi.C2Q(TransactionID);
+            string shop = ClsFungsi.C2Q(ShopID);
+            string start = ClsFungsi.C2QTime(StartDate);
+            string end = ClsFungsi.C2QTime(EndDate);
+
+            if (isTicket)
             {
-                functionname = "GetTransactionTicket";
+                // Ambil header dari fungsi tiket.
+                // Gabungkan detail tiket dan detail ordinary.
+                query = $@"
+WITH TicketData AS
+(
+    SELECT *
+    FROM WHNPOS.dbo.GetTransactionTicket(
+        {id}, {shop}, {start}, {end}
+    )
+),
+ReceiptHeader AS
+(
+    SELECT TOP (1)
+        TransactionID,
+        TransactionDate,
+        TotalAmount,
+        PaymentType,
+        CardID,
+        CustomerName,
+        ShopID,
+        Remarks,
+        Subtotal,
+        PPN,
+        InitialBalance,
+        FinalBalance
+    FROM TicketData
+),
+AllItems AS
+(
+    SELECT
+        ItemID,
+        ItemName,
+        Price,
+        Qty
+    FROM TicketData
+    WHERE ItemID IS NOT NULL
+
+    UNION ALL
+
+    SELECT
+        ItemID,
+        ItemName,
+        Price,
+        Qty
+    FROM WHNPOS.dbo.TransaksiDetail
+    WHERE TransactionID = {id}
+),
+GroupedItems AS
+(
+    SELECT
+        ItemID,
+        ItemName,
+        Price,
+        SUM(Qty) AS Qty
+    FROM AllItems
+    GROUP BY
+        ItemID,
+        ItemName,
+        Price
+)
+SELECT
+    H.TransactionID,
+    H.TransactionDate,
+    H.TotalAmount,
+    H.PaymentType,
+    H.CardID,
+    H.CustomerName,
+    H.ShopID,
+    H.Remarks,
+    H.Subtotal,
+    H.PPN,
+    H.InitialBalance,
+    H.FinalBalance,
+    D.ItemID,
+    D.ItemName,
+    ISNULL(D.Price, 0) AS Price,
+    ISNULL(D.Qty, 0) AS Qty
+FROM ReceiptHeader H
+LEFT JOIN GroupedItems D ON 1 = 1
+ORDER BY D.ItemName";
             }
             else
             {
-                functionname = "GetTransaction";
+                // Transaksi selain tiket tetap menggunakan
+                // mekanisme sebelumnya.
+                query = $@"
+SELECT
+    TransactionID,
+    TransactionDate,
+    TotalAmount,
+    PaymentType,
+    CardID,
+    CustomerName,
+    ShopID,
+    Remarks,
+    Subtotal,
+    PPN,
+    InitialBalance,
+    FinalBalance,
+    ItemID,
+    ItemName,
+    Price,
+    SUM(Qty) AS Qty
+FROM WHNPOS.dbo.GetTransaction(
+    {id}, {shop}, {start}, {end}
+)
+GROUP BY
+    TransactionID,
+    TransactionDate,
+    TotalAmount,
+    PaymentType,
+    CardID,
+    CustomerName,
+    ShopID,
+    Remarks,
+    Subtotal,
+    PPN,
+    InitialBalance,
+    FinalBalance,
+    ItemID,
+    ItemName,
+    Price";
             }
-            //query = $" Select * from WHNPOS.dbo.{functionname}({ClsFungsi.C2Q(TransactionID)},{ClsFungsi.C2Q(ShopID)},{ClsFungsi.C2QTime(Convert.ToDateTime(StartDate.ToString("dd/M/yyyy HH:mm:ss tt")))}, " +
-            //        $" {ClsFungsi.C2QTime(Convert.ToDateTime(EndDate.ToString("dd/M/yyyy HH:mm:ss tt")))} )   Order By TransactionID desc, TransactionDate, NoUrut ";
 
-            query = "Select TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, CustomerName, ShopID, Remarks, Subtotal, " +
-                    " PPN, InitialBalance, FinalBalance, ItemID, ItemName, Price, Sum(Qty) as Qty " +
-                    $" from {functionname}({ClsFungsi.C2Q(TransactionID)}, {ClsFungsi.C2Q(ShopID)},{ClsFungsi.C2QTime(Convert.ToDateTime(StartDate.ToString("dd/M/yyyy HH:mm:ss tt")))}" +
-                    $" , {ClsFungsi.C2QTime(Convert.ToDateTime(EndDate.ToString("dd/M/yyyy HH:mm:ss tt")))}) " +
-                    " group by TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, CustomerName, ShopID, Remarks, Subtotal, " +
-                    " PPN, InitialBalance, FinalBalance,ItemID, ItemName, Price ";
-            DataSet ds = new DataSet();
-            DataTable TblGetTransaction = new DataTable();
-            TblGetTransaction = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
-            TblGetTransaction.TableName = "GetTransaction";
-            ds.Tables.Add(TblGetTransaction);
-            return ds;
+            DataTable result =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection.Filldatatable(query);
+
+            result.TableName = "GetTransaction";
+
+            DataSet resultDataSet = new DataSet();
+            resultDataSet.Tables.Add(result);
+
+            return resultDataSet;
         }
+
 
         public DataSet LoadTransactionReceipt2(string TransactionID)
         {
@@ -372,12 +500,14 @@ namespace MilenialPark.Controller
     DateTime end,
     string transactionType,
     string paymentType,
+    string shopID,
     string userID,
     string remarks)
         {
             query =
                 "SELECT * " +
                 "FROM WHNPOS.dbo.GetUnionTransaction() " +
+
                 $"WHERE TransactionDate >= {ClsFungsi.C2QTime(start)} " +
                 $"AND TransactionDate <= {ClsFungsi.C2QTime(end)} " +
 
@@ -385,8 +515,11 @@ namespace MilenialPark.Controller
 
                 $"AND ISNULL(TransactionType, '') LIKE {ClsFungsi.C2Q(transactionType)} " +
                 $"AND ISNULL(PaymentType, '') LIKE {ClsFungsi.C2Q(paymentType)} " +
+                $"AND ISNULL(ShopID, '') LIKE {ClsFungsi.C2Q(shopID)} " +
                 $"AND ISNULL(UserID, '') LIKE {ClsFungsi.C2Q(userID)} " +
-                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)}";
+                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)} " +
+
+                "ORDER BY TransactionDate, TransactionID, NoUrut";
 
             DataTable table =
                 ClsStaticVariable.objConnection
@@ -406,12 +539,14 @@ namespace MilenialPark.Controller
     DateTime end,
     string transactionType,
     string paymentType,
+    string shopID,
     string userID,
     string remarks)
         {
             query =
                 "SELECT * " +
                 "FROM WHNPOS.dbo.GetUnionTransaction() " +
+
                 $"WHERE TransactionDate >= {ClsFungsi.C2QTime(start)} " +
                 $"AND TransactionDate <= {ClsFungsi.C2QTime(end)} " +
 
@@ -420,8 +555,11 @@ namespace MilenialPark.Controller
                 "AND ISNULL(PaymentType, '') <> 'CARD' " +
 
                 $"AND ISNULL(PaymentType, '') LIKE {ClsFungsi.C2Q(paymentType)} " +
+                $"AND ISNULL(ShopID, '') LIKE {ClsFungsi.C2Q(shopID)} " +
                 $"AND ISNULL(UserID, '') LIKE {ClsFungsi.C2Q(userID)} " +
-                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)}";
+                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)} " +
+
+                "ORDER BY TransactionDate, TransactionID, NoUrut";
 
             DataTable table =
                 ClsStaticVariable.objConnection
@@ -436,88 +574,246 @@ namespace MilenialPark.Controller
             return result;
         }
 
-        public DataSet LoadPendapatanGroup(DateTime start, DateTime End, string TransactionType, string PaymentType, string UserID, string Remarks)
+        public DataSet LoadPendapatanGroup(
+    DateTime start,
+    DateTime end,
+    string transactionType,
+    string paymentType,
+    string shopID,
+    string userID,
+    string remarks)
         {
-            query = $" Select TransactionID, PaymentType, CardID, UserID, CustomerName , TransactionType , ItemName, Price, Sum(Qty) as Jumlah , sum(Price * Qty) as Subtotal, Remarks " +
-                    " from GetUnionTransaction()" +
-                    $" where TransactionDate >= {ClsFungsi.C2QTime(start)} and TransactionDate <= {ClsFungsi.C2QTime(End)} " +
-                    $" and TransactionType like {ClsFungsi.C2Q(TransactionType)} " +
-                    $" and PaymentType not like 'CARD'" +
-                    $" and PaymentType like {ClsFungsi.C2Q(PaymentType)} " +
-                    $" and UserID like {ClsFungsi.C2Q(UserID)} " +
-                    $" and Remarks like {ClsFungsi.C2Q(Remarks)} " +
-                    "  group by TransactionType , TransactionID, PaymentType, CardID, UserID, CustomerName, ItemName ,Price , Remarks";
-            DataSet ds = new DataSet();
-            DataTable TblUnionTransact = new DataTable();
-            TblUnionTransact = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
-            TblUnionTransact.TableName = "GetGroupTransaction";
-            ds.Tables.Add(TblUnionTransact);
-            return ds;
+            query =
+                "SELECT " +
+                "TransactionID, " +
+                "PaymentType, " +
+                "CardID, " +
+                "UserID, " +
+                "CustomerName, " +
+                "TransactionType, " +
+                "ItemName, " +
+                "Price, " +
+                "SUM(Qty) AS Jumlah, " +
+                "SUM(Price * Qty) AS Subtotal, " +
+                "Remarks " +
+
+                "FROM WHNPOS.dbo.GetUnionTransaction() " +
+
+                $"WHERE TransactionDate >= {ClsFungsi.C2QTime(start)} " +
+                $"AND TransactionDate <= {ClsFungsi.C2QTime(end)} " +
+
+                $"AND ISNULL(TransactionType, '') LIKE {ClsFungsi.C2Q(transactionType)} " +
+
+                "AND ISNULL(PaymentType, '') <> 'CARD' " +
+
+                $"AND ISNULL(PaymentType, '') LIKE {ClsFungsi.C2Q(paymentType)} " +
+                $"AND ISNULL(ShopID, '') LIKE {ClsFungsi.C2Q(shopID)} " +
+                $"AND ISNULL(UserID, '') LIKE {ClsFungsi.C2Q(userID)} " +
+                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)} " +
+
+                "GROUP BY " +
+                "TransactionID, " +
+                "PaymentType, " +
+                "CardID, " +
+                "UserID, " +
+                "CustomerName, " +
+                "TransactionType, " +
+                "ItemName, " +
+                "Price, " +
+                "Remarks " +
+
+                "ORDER BY TransactionID, ItemName";
+
+            DataTable table =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            table.TableName = "GetGroupTransaction";
+
+            DataSet result = new DataSet();
+            result.Tables.Add(table);
+
+            return result;
         }
 
-        public DataSet LoadPenjualanGroup(DateTime start, DateTime End, string TransactionType, string PaymentType, string UserID, string Remarks)
+        public DataSet LoadPenjualanGroup(
+    DateTime start,
+    DateTime end,
+    string transactionType,
+    string paymentType,
+    string shopID,
+    string userID,
+    string remarks)
         {
-            query = $" Select TransactionID, PaymentType, CardID, UserID, CustomerName , TransactionType , ItemName, Price, Sum(Qty) as Jumlah , sum(Price * Qty) as Subtotal, Remarks " +
-                    " from GetUnionTransaction()" +
-                    $" where TransactionDate >= {ClsFungsi.C2QTime(start)} and TransactionDate <= {ClsFungsi.C2QTime(End)} " +
-                    $" and TransactionType not like 'TOP-UP'" +
-                    $" and TransactionType like {ClsFungsi.C2Q(TransactionType)} " +
-                    $" and PaymentType like {ClsFungsi.C2Q(PaymentType)} " +
-                    $" and UserID like {ClsFungsi.C2Q(UserID)} " +
-                    $" and Remarks like {ClsFungsi.C2Q(Remarks)} " +
-                    "  group by TransactionType , TransactionID, PaymentType, CardID, UserID, CustomerName, ItemName ,Price , Remarks";
-            DataSet ds = new DataSet();
-            DataTable TblUnionTransact = new DataTable();
-            TblUnionTransact = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
-            TblUnionTransact.TableName = "GetGroupTransaction";
-            ds.Tables.Add(TblUnionTransact);
-            return ds;
+            query =
+                "SELECT " +
+                "TransactionID, " +
+                "PaymentType, " +
+                "CardID, " +
+                "UserID, " +
+                "CustomerName, " +
+                "TransactionType, " +
+                "ItemName, " +
+                "Price, " +
+                "SUM(Qty) AS Jumlah, " +
+                "SUM(Price * Qty) AS Subtotal, " +
+                "Remarks " +
+
+                "FROM WHNPOS.dbo.GetUnionTransaction() " +
+
+                $"WHERE TransactionDate >= {ClsFungsi.C2QTime(start)} " +
+                $"AND TransactionDate <= {ClsFungsi.C2QTime(end)} " +
+
+                "AND ISNULL(TransactionType, '') <> 'TOP-UP' " +
+
+                $"AND ISNULL(TransactionType, '') LIKE {ClsFungsi.C2Q(transactionType)} " +
+                $"AND ISNULL(PaymentType, '') LIKE {ClsFungsi.C2Q(paymentType)} " +
+                $"AND ISNULL(ShopID, '') LIKE {ClsFungsi.C2Q(shopID)} " +
+                $"AND ISNULL(UserID, '') LIKE {ClsFungsi.C2Q(userID)} " +
+                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)} " +
+
+                "GROUP BY " +
+                "TransactionID, " +
+                "PaymentType, " +
+                "CardID, " +
+                "UserID, " +
+                "CustomerName, " +
+                "TransactionType, " +
+                "ItemName, " +
+                "Price, " +
+                "Remarks " +
+
+                "ORDER BY TransactionID, ItemName";
+
+            DataTable table =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            table.TableName = "GetGroupTransaction";
+
+            DataSet result = new DataSet();
+            result.Tables.Add(table);
+
+            return result;
         }
 
-        public DataSet LoadPenjualanSummary(DateTime start, DateTime End, string TransactionType, string PaymentType, string UserID, string Remarks)
+        public DataSet LoadPenjualanSummary(
+    DateTime start,
+    DateTime end,
+    string transactionType,
+    string paymentType,
+    string shopID,
+    string userID,
+    string remarks)
         {
-            query = $"Select sub1.TransactionType, sub1.PaymentType , sub1.UserID, sub1.ItemName, sub1.Price, sum(sub1.Jumlah) as Jumlah, " +
-                    " sum(subtotal) as subtotal " +
-                    " from( " +
-                    " Select TransactionID, PaymentType, CardID, UserID, CustomerName , TransactionType , ItemName, Price, Sum(Qty) as Jumlah , sum(Price * Qty) as Subtotal, Remarks " +
-                    " from GetUnionTransaction()" +
-                    $" where TransactionDate >= {ClsFungsi.C2QTime(start)} and TransactionDate <= {ClsFungsi.C2QTime(End)} " +
-                    $" and TransactionType not like 'TOP-UP'" +
-                    $" and TransactionType like {ClsFungsi.C2Q(TransactionType)} " +
-                    $" and PaymentType like {ClsFungsi.C2Q(PaymentType)} " +
-                    $" and UserID like {ClsFungsi.C2Q(UserID)} " +
-                    $" and Remarks like {ClsFungsi.C2Q(Remarks)} " +
-                    "  group by TransactionType , TransactionID, PaymentType, CardID, UserID, CustomerName, ItemName ,Price , Remarks ) as sub1 " +
-                    " group by sub1.PaymentType, sub1.UserID, sub1.TransactionType, sub1.ItemName, sub1.Price ";
-            DataSet ds = new DataSet();
-            DataTable TblUnionTransact = new DataTable();
-            TblUnionTransact = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
-            TblUnionTransact.TableName = "GetSummaryTransaction";
-            ds.Tables.Add(TblUnionTransact);
-            return ds;
+            query =
+                "SELECT " +
+                "TransactionType, " +
+                "PaymentType, " +
+                "UserID, " +
+                "ItemName, " +
+                "Price, " +
+                "SUM(Qty) AS Jumlah, " +
+                "SUM(Price * Qty) AS Subtotal " +
+
+                "FROM WHNPOS.dbo.GetUnionTransaction() " +
+
+                $"WHERE TransactionDate >= {ClsFungsi.C2QTime(start)} " +
+                $"AND TransactionDate <= {ClsFungsi.C2QTime(end)} " +
+
+                "AND ISNULL(TransactionType, '') <> 'TOP-UP' " +
+
+                $"AND ISNULL(TransactionType, '') LIKE {ClsFungsi.C2Q(transactionType)} " +
+                $"AND ISNULL(PaymentType, '') LIKE {ClsFungsi.C2Q(paymentType)} " +
+                $"AND ISNULL(ShopID, '') LIKE {ClsFungsi.C2Q(shopID)} " +
+                $"AND ISNULL(UserID, '') LIKE {ClsFungsi.C2Q(userID)} " +
+                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)} " +
+
+                "GROUP BY " +
+                "TransactionType, " +
+                "PaymentType, " +
+                "UserID, " +
+                "ItemName, " +
+                "Price " +
+
+                "ORDER BY " +
+                "TransactionType, " +
+                "PaymentType, " +
+                "UserID, " +
+                "ItemName";
+
+            DataTable table =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            table.TableName = "GetSummaryTransaction";
+
+            DataSet result = new DataSet();
+            result.Tables.Add(table);
+
+            return result;
         }
 
-        public DataSet LoadPendapatanSummary(DateTime start, DateTime End, string TransactionType, string PaymentType, string UserID, string Remarks)
+        public DataSet LoadPendapatanSummary(
+    DateTime start,
+    DateTime end,
+    string transactionType,
+    string paymentType,
+    string shopID,
+    string userID,
+    string remarks)
         {
-            query = $"Select sub1.TransactionType, sub1.PaymentType , sub1.UserID, sub1.ItemName, sub1.Price, sum(sub1.Jumlah) as Jumlah, " +
-                    " sum(subtotal) as subtotal " +
-                    " from( " +
-                    " Select TransactionID, PaymentType, CardID, UserID, CustomerName , TransactionType , ItemName, Price, Sum(Qty) as Jumlah , sum(Price * Qty) as Subtotal, Remarks " +
-                    " from GetUnionTransaction()" +
-                    $" where TransactionDate >= {ClsFungsi.C2QTime(start)} and TransactionDate <= {ClsFungsi.C2QTime(End)} " +
-                    $" and TransactionType like {ClsFungsi.C2Q(TransactionType)} " +
-                    $" and PaymentType not like 'CARD'" +
-                    $" and PaymentType like {ClsFungsi.C2Q(PaymentType)} " +
-                    $" and UserID like {ClsFungsi.C2Q(UserID)} " +
-                    $" and Remarks like {ClsFungsi.C2Q(Remarks)} " +
-                    "  group by TransactionType , TransactionID, PaymentType, CardID, UserID, CustomerName, ItemName ,Price , Remarks ) as sub1 " +
-                    " group by sub1.PaymentType, sub1.UserID, sub1.TransactionType, sub1.ItemName, sub1.Price ";
-            DataSet ds = new DataSet();
-            DataTable TblUnionTransact = new DataTable();
-            TblUnionTransact = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
-            TblUnionTransact.TableName = "GetSummaryTransaction";
-            ds.Tables.Add(TblUnionTransact);
-            return ds;
+            query =
+                "SELECT " +
+                "TransactionType, " +
+                "PaymentType, " +
+                "UserID, " +
+                "ItemName, " +
+                "Price, " +
+                "SUM(Qty) AS Jumlah, " +
+                "SUM(Price * Qty) AS Subtotal " +
+
+                "FROM WHNPOS.dbo.GetUnionTransaction() " +
+
+                $"WHERE TransactionDate >= {ClsFungsi.C2QTime(start)} " +
+                $"AND TransactionDate <= {ClsFungsi.C2QTime(end)} " +
+
+                $"AND ISNULL(TransactionType, '') LIKE {ClsFungsi.C2Q(transactionType)} " +
+
+                "AND ISNULL(PaymentType, '') <> 'CARD' " +
+
+                $"AND ISNULL(PaymentType, '') LIKE {ClsFungsi.C2Q(paymentType)} " +
+                $"AND ISNULL(ShopID, '') LIKE {ClsFungsi.C2Q(shopID)} " +
+                $"AND ISNULL(UserID, '') LIKE {ClsFungsi.C2Q(userID)} " +
+                $"AND ISNULL(Remarks, '') LIKE {ClsFungsi.C2Q(remarks)} " +
+
+                "GROUP BY " +
+                "TransactionType, " +
+                "PaymentType, " +
+                "UserID, " +
+                "ItemName, " +
+                "Price " +
+
+                "ORDER BY " +
+                "TransactionType, " +
+                "PaymentType, " +
+                "UserID, " +
+                "ItemName";
+
+            DataTable table =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            table.TableName = "GetSummaryTransaction";
+
+            DataSet result = new DataSet();
+            result.Tables.Add(table);
+
+            return result;
         }
 
         public void ApplyReportAdjustment(
@@ -549,15 +845,36 @@ namespace MilenialPark.Controller
             }
         }
 
+
         private void ApplyAdjustmentToTable(
-    DataTable table,
-    ReportAdjustmentOptions options)
+            DataTable table,
+            ReportAdjustmentOptions options)
         {
             if (table == null)
                 return;
 
-            // Simpan nilai asli agar tetap dapat ditelusuri
-            // di DataSet walaupun Crystal menampilkan adjusted value.
+            // Supports detail reports (Qty) and
+            // grouped/summary reports (Jumlah).
+            string qtyColumn = null;
+
+            if (table.Columns.Contains("Qty"))
+                qtyColumn = "Qty";
+            else if (table.Columns.Contains("Jumlah"))
+                qtyColumn = "Jumlah";
+
+            if (qtyColumn == null)
+                return;
+
+            decimal multiplier =
+                1M - (options.Percentage / 100M);
+
+            // Preserve original values.
+            EnsureOriginalColumn(
+                table,
+                qtyColumn,
+                "ActualQty"
+            );
+
             EnsureOriginalColumn(
                 table,
                 "Price",
@@ -570,18 +887,37 @@ namespace MilenialPark.Controller
                 "ActualSubtotal"
             );
 
-            AdjustColumn(
-                table,
-                "Price",
-                options
-            );
+            foreach (DataRow row in table.Rows)
+            {
+                if (row[qtyColumn] == DBNull.Value)
+                    continue;
 
-            AdjustColumn(
-                table,
-                "Subtotal",
-                options
-            );
+                decimal originalQty =
+                    Convert.ToDecimal(row[qtyColumn]);
+
+                decimal adjustedQty = RoundValue(
+                    originalQty * multiplier,
+                    options.RoundingMode
+                );
+
+                // Adjust quantity only.
+                row[qtyColumn] = adjustedQty;
+
+                // Price is NEVER modified.
+                // Recalculate subtotal from original price.
+                if (table.Columns.Contains("Price") &&
+                    table.Columns.Contains("Subtotal") &&
+                    row["Price"] != DBNull.Value)
+                {
+                    decimal originalPrice =
+                        Convert.ToDecimal(row["Price"]);
+
+                    row["Subtotal"] =
+                        adjustedQty * originalPrice;
+                }
+            }
         }
+
 
         private void EnsureOriginalColumn(
     DataTable table,
@@ -666,6 +1002,232 @@ namespace MilenialPark.Controller
                 default:
                     return value;
             }
+        }
+
+
+        public Guid GenerateAdjustedBatch(
+            DateTime start,
+            DateTime end,
+            decimal percentage,
+            string category,
+            string transactionType,
+            string paymentType,
+            string shopID,
+            string userID,
+            string remarks,
+            string createdBy)
+        {
+            string sql = $@"
+        EXEC WHNPOS.dbo.GenerateAdjustedReportBatch
+            @StartDate = {ClsFungsi.C2QTime(start)},
+            @EndDate = {ClsFungsi.C2QTime(end)},
+            @Percentage = {ClsFungsi.C2Q(percentage)},
+            @ReportCategory = {ClsFungsi.C2Q(category)},
+            @TransactionType = {ClsFungsi.C2Q(transactionType)},
+            @PaymentType = {ClsFungsi.C2Q(paymentType)},
+            @ShopID = {ClsFungsi.C2Q(shopID)},
+            @UserID = {ClsFungsi.C2Q(userID)},
+            @Remarks = {ClsFungsi.C2Q(remarks)},
+            @CreatedBy = {ClsFungsi.C2Q(createdBy)}";
+
+            DataTable result =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(sql);
+
+            if (result == null || result.Rows.Count == 0)
+            {
+                throw new Exception(
+                    "Database tidak mengembalikan Batch ID."
+                );
+            }
+
+            return Guid.Parse(result.Rows[0]["BatchID"].ToString());
+        }
+
+
+
+        public DataTable GetAdjustedBatchInfo(Guid batchID)
+        {
+            string sql = @"
+        SELECT
+            BatchID,
+            StartDate,
+            EndDate,
+            AdjustmentPercentage,
+            ReportCategory,
+            TransactionTypeFilter,
+            PaymentTypeFilter,
+            ShopIDFilter,
+            UserIDFilter,
+            RemarksFilter,
+            ActualTransactionCount,
+            SelectedTransactionCount
+        FROM WHNPOS.dbo.AdjustedReportBatch
+        WHERE BatchID = @BatchID";
+
+            string connectionString =
+                ClsStaticVariable.objConnection.connectionstring;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
+            {
+                cmd.Parameters.Add(
+                    "@BatchID",
+                    SqlDbType.UniqueIdentifier
+                ).Value = batchID;
+
+                DataTable result = new DataTable();
+
+                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                {
+                    conn.Open();
+                    adapter.Fill(result);
+                }
+
+                return result;
+            }
+        }
+
+
+
+        public DataSet LoadAdjustedReport(
+            Guid batchID,
+            int reportType)
+        {
+            if (reportType < 0 || reportType > 7)
+            {
+                throw new ArgumentOutOfRangeException(
+                    "reportType",
+                    "Jenis laporan tidak valid."
+                );
+            }
+
+            string id = ClsFungsi.C2Q(batchID.ToString());
+
+            string expectedCategory =
+                (reportType == 0 ||
+                 reportType == 1 ||
+                 reportType == 4 ||
+                 reportType == 6)
+                ? "PENDAPATAN"
+                : "PENJUALAN";
+
+            // Filter kategori adalah pertahanan tambahan:
+            // batch Pendapatan tidak boleh dipakai oleh Penjualan.
+            string category = ClsFungsi.C2Q(expectedCategory);
+
+            string source = $@"
+        FROM WHNPOS.dbo.GetUnionTransaction() X
+        INNER JOIN WHNPOS.dbo.AdjustedReportTransactionMap M
+            ON M.OriginalTransactionID = X.TransactionID
+           AND M.ShopID = X.ShopID
+        INNER JOIN WHNPOS.dbo.AdjustedReportBatch B
+            ON B.BatchID = M.BatchID
+        WHERE M.BatchID = {id}
+          AND M.IsSelected = 1
+          AND B.ReportCategory = {category}
+          AND X.TransactionDate >= B.StartDate
+          AND X.TransactionDate <= B.EndDate
+          AND ISNULL(X.TransactionType, '') LIKE
+              B.TransactionTypeFilter
+          AND ISNULL(X.PaymentType, '') LIKE
+              B.PaymentTypeFilter
+          AND ISNULL(X.ShopID, '') LIKE
+              B.ShopIDFilter
+          AND ISNULL(X.UserID, '') LIKE
+              B.UserIDFilter
+          AND ISNULL(X.Remarks, '') LIKE
+              B.RemarksFilter";
+
+            string datasetName;
+
+            // DETAIL
+            if (reportType == 0 || reportType == 2)
+            {
+                query = $@"
+            SELECT X.*
+            {source}
+            ORDER BY
+                M.DisplaySequence,
+                X.TransactionDate,
+                X.TransactionID,
+                X.NoUrut";
+
+                datasetName = "GetUnionTransaction";
+            }
+            // GROUP
+            else if (reportType == 1 || reportType == 3)
+            {
+                query = $@"
+            SELECT
+                X.TransactionID,
+                X.PaymentType,
+                X.CardID,
+                X.UserID,
+                X.CustomerName,
+                X.TransactionType,
+                X.ItemName,
+                X.Price,
+                SUM(X.Qty) AS Jumlah,
+                SUM(X.Price * X.Qty) AS Subtotal,
+                X.Remarks
+            {source}
+            GROUP BY
+                X.TransactionID,
+                X.PaymentType,
+                X.CardID,
+                X.UserID,
+                X.CustomerName,
+                X.TransactionType,
+                X.ItemName,
+                X.Price,
+                X.Remarks
+            ORDER BY
+                X.TransactionID,
+                X.ItemName";
+
+                datasetName = "GetGroupTransaction";
+            }
+            // SUMMARY DAN SHIFT SUMMARY
+            else
+            {
+                query = $@"
+            SELECT
+                X.TransactionType,
+                X.PaymentType,
+                X.UserID,
+                X.ItemName,
+                X.Price,
+                SUM(X.Qty) AS Jumlah,
+                SUM(X.Price * X.Qty) AS Subtotal
+            {source}
+            GROUP BY
+                X.TransactionType,
+                X.PaymentType,
+                X.UserID,
+                X.ItemName,
+                X.Price
+            ORDER BY
+                X.TransactionType,
+                X.PaymentType,
+                X.UserID,
+                X.ItemName";
+
+                datasetName = "GetSummaryTransaction";
+            }
+
+            DataTable result =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            result.TableName = datasetName;
+
+            DataSet reportData = new DataSet();
+            reportData.Tables.Add(result);
+
+            return reportData;
         }
 
 

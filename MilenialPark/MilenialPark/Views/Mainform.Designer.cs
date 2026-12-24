@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Mainform));
             this.sideMenuPanel = new System.Windows.Forms.GroupBox();
+            this.btnRFIDManagement = new System.Windows.Forms.Button();
             this.btnReports = new System.Windows.Forms.Button();
             this.btnCashier = new System.Windows.Forms.Button();
             this.btnCards = new System.Windows.Forms.Button();
@@ -65,7 +66,6 @@
             this.btnUserManagement = new System.Windows.Forms.Button();
             this.btnadminManagement = new System.Windows.Forms.Button();
             this.btnHome = new System.Windows.Forms.PictureBox();
-            this.btnRFIDManagement = new System.Windows.Forms.Button();
             this.sideMenuPanel.SuspendLayout();
             this.grpHeader.SuspendLayout();
             this.rightPanel.SuspendLayout();
@@ -76,14 +76,14 @@
             // 
             this.sideMenuPanel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
-            this.sideMenuPanel.Controls.Add(this.btnRFIDManagement);
-            this.sideMenuPanel.Controls.Add(this.btnReports);
-            this.sideMenuPanel.Controls.Add(this.btnCashier);
+            this.sideMenuPanel.Controls.Add(this.btnOrderTiket);
             this.sideMenuPanel.Controls.Add(this.btnCards);
-            this.sideMenuPanel.Controls.Add(this.btnHistory);
             this.sideMenuPanel.Controls.Add(this.btnOrders);
             this.sideMenuPanel.Controls.Add(this.btnShop);
-            this.sideMenuPanel.Controls.Add(this.btnOrderTiket);
+            this.sideMenuPanel.Controls.Add(this.btnReports);
+            this.sideMenuPanel.Controls.Add(this.btnCashier);
+            this.sideMenuPanel.Controls.Add(this.btnHistory);
+            this.sideMenuPanel.Controls.Add(this.btnRFIDManagement);
             this.sideMenuPanel.Controls.Add(this.btnOrder);
             this.sideMenuPanel.Controls.Add(this.btnGate);
             this.sideMenuPanel.Location = new System.Drawing.Point(2, 117);
@@ -93,6 +93,25 @@
             this.sideMenuPanel.TabIndex = 2;
             this.sideMenuPanel.TabStop = false;
             // 
+            // btnRFIDManagement
+            // 
+            this.btnRFIDManagement.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnRFIDManagement.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnRFIDManagement.Font = new System.Drawing.Font("Segoe UI Light", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRFIDManagement.ForeColor = System.Drawing.Color.Gray;
+            this.btnRFIDManagement.Image = ((System.Drawing.Image)(resources.GetObject("btnRFIDManagement.Image")));
+            this.btnRFIDManagement.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnRFIDManagement.Location = new System.Drawing.Point(5, 160);
+            this.btnRFIDManagement.Name = "btnRFIDManagement";
+            this.btnRFIDManagement.Padding = new System.Windows.Forms.Padding(7);
+            this.btnRFIDManagement.Size = new System.Drawing.Size(109, 71);
+            this.btnRFIDManagement.TabIndex = 11;
+            this.btnRFIDManagement.Text = "RFID";
+            this.btnRFIDManagement.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnRFIDManagement.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnRFIDManagement.UseVisualStyleBackColor = true;
+            this.btnRFIDManagement.Click += new System.EventHandler(this.btnRFIDManagement_Click);
+            // 
             // btnReports
             // 
             this.btnReports.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
@@ -101,7 +120,7 @@
             this.btnReports.ForeColor = System.Drawing.Color.Gray;
             this.btnReports.Image = ((System.Drawing.Image)(resources.GetObject("btnReports.Image")));
             this.btnReports.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnReports.Location = new System.Drawing.Point(5, 586);
+            this.btnReports.Location = new System.Drawing.Point(5, 373);
             this.btnReports.Name = "btnReports";
             this.btnReports.Padding = new System.Windows.Forms.Padding(7);
             this.btnReports.Size = new System.Drawing.Size(109, 71);
@@ -120,7 +139,7 @@
             this.btnCashier.ForeColor = System.Drawing.Color.Gray;
             this.btnCashier.Image = ((System.Drawing.Image)(resources.GetObject("btnCashier.Image")));
             this.btnCashier.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnCashier.Location = new System.Drawing.Point(5, 515);
+            this.btnCashier.Location = new System.Drawing.Point(5, 302);
             this.btnCashier.Name = "btnCashier";
             this.btnCashier.Padding = new System.Windows.Forms.Padding(7);
             this.btnCashier.Size = new System.Drawing.Size(109, 71);
@@ -139,7 +158,7 @@
             this.btnCards.ForeColor = System.Drawing.Color.Gray;
             this.btnCards.Image = ((System.Drawing.Image)(resources.GetObject("btnCards.Image")));
             this.btnCards.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnCards.Location = new System.Drawing.Point(5, 444);
+            this.btnCards.Location = new System.Drawing.Point(5, 586);
             this.btnCards.Name = "btnCards";
             this.btnCards.Padding = new System.Windows.Forms.Padding(7);
             this.btnCards.Size = new System.Drawing.Size(109, 71);
@@ -158,7 +177,7 @@
             this.btnHistory.ForeColor = System.Drawing.Color.Gray;
             this.btnHistory.Image = ((System.Drawing.Image)(resources.GetObject("btnHistory.Image")));
             this.btnHistory.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnHistory.Location = new System.Drawing.Point(5, 373);
+            this.btnHistory.Location = new System.Drawing.Point(5, 231);
             this.btnHistory.Name = "btnHistory";
             this.btnHistory.Padding = new System.Windows.Forms.Padding(7);
             this.btnHistory.Size = new System.Drawing.Size(109, 71);
@@ -177,7 +196,7 @@
             this.btnOrders.ForeColor = System.Drawing.Color.Gray;
             this.btnOrders.Image = ((System.Drawing.Image)(resources.GetObject("btnOrders.Image")));
             this.btnOrders.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnOrders.Location = new System.Drawing.Point(5, 302);
+            this.btnOrders.Location = new System.Drawing.Point(5, 515);
             this.btnOrders.Name = "btnOrders";
             this.btnOrders.Padding = new System.Windows.Forms.Padding(7);
             this.btnOrders.Size = new System.Drawing.Size(109, 71);
@@ -196,7 +215,7 @@
             this.btnShop.ForeColor = System.Drawing.Color.Gray;
             this.btnShop.Image = ((System.Drawing.Image)(resources.GetObject("btnShop.Image")));
             this.btnShop.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnShop.Location = new System.Drawing.Point(5, 231);
+            this.btnShop.Location = new System.Drawing.Point(5, 444);
             this.btnShop.Name = "btnShop";
             this.btnShop.Padding = new System.Windows.Forms.Padding(7);
             this.btnShop.Size = new System.Drawing.Size(109, 71);
@@ -215,7 +234,7 @@
             this.btnOrderTiket.ForeColor = System.Drawing.Color.Gray;
             this.btnOrderTiket.Image = ((System.Drawing.Image)(resources.GetObject("btnOrderTiket.Image")));
             this.btnOrderTiket.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnOrderTiket.Location = new System.Drawing.Point(5, 160);
+            this.btnOrderTiket.Location = new System.Drawing.Point(5, 657);
             this.btnOrderTiket.Name = "btnOrderTiket";
             this.btnOrderTiket.Padding = new System.Windows.Forms.Padding(7);
             this.btnOrderTiket.Size = new System.Drawing.Size(109, 71);
@@ -633,25 +652,6 @@
             this.btnHome.TabIndex = 0;
             this.btnHome.TabStop = false;
             this.btnHome.Click += new System.EventHandler(this.btnHome_Click);
-            // 
-            // btnRFIDManagement
-            // 
-            this.btnRFIDManagement.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnRFIDManagement.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnRFIDManagement.Font = new System.Drawing.Font("Segoe UI Light", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRFIDManagement.ForeColor = System.Drawing.Color.Gray;
-            this.btnRFIDManagement.Image = ((System.Drawing.Image)(resources.GetObject("btnRFIDManagement.Image")));
-            this.btnRFIDManagement.ImageAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnRFIDManagement.Location = new System.Drawing.Point(5, 657);
-            this.btnRFIDManagement.Name = "btnRFIDManagement";
-            this.btnRFIDManagement.Padding = new System.Windows.Forms.Padding(7);
-            this.btnRFIDManagement.Size = new System.Drawing.Size(109, 71);
-            this.btnRFIDManagement.TabIndex = 11;
-            this.btnRFIDManagement.Text = "RFID";
-            this.btnRFIDManagement.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnRFIDManagement.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
-            this.btnRFIDManagement.UseVisualStyleBackColor = true;
-            this.btnRFIDManagement.Click += new System.EventHandler(this.btnRFIDManagement_Click);
             // 
             // Mainform
             // 

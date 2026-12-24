@@ -161,11 +161,16 @@ namespace MilenialPark.Views.Card
                 ClsStaticVariable.controllerUser.objUser.TipeUser;
 
             if (tipeUser != "Supervisor" &&
-                tipeUser != "Admin" &&
-                tipeUser != "SuperAdmin")
+    tipeUser != "Admin" &&
+    tipeUser != "SuperAdmin")
             {
                 btnRefund.Visible = false;
             }
+
+            btnReplaceCard.Visible =
+                tipeUser == "Supervisor" ||
+                tipeUser == "Admin" ||
+                tipeUser == "SuperAdmin";
 
             if (tipeUser == "Staf")
             {
@@ -670,6 +675,12 @@ namespace MilenialPark.Views.Card
             controllerTran.objTransaction.listtransdet =
                 new List<ClsTransactionDetail>();
 
+            controllerTran.objTransaction.UserID =
+                ClsStaticVariable.controllerUser.objUser.UserID;
+
+            controllerTran.objTransaction.KodeCabang =
+                ClsStaticVariable.KodeBranch;
+
             objtransdet.TransactionID =
                 controllerTran.objTransaction.TransactionID;
 
@@ -752,6 +763,11 @@ namespace MilenialPark.Views.Card
                             controllerTran.objTransaction = new ClsTransaction(controllerTran.TransactionID, DateTime.Now, NUDTotalAmount.Value, "REFUND", controllerTran.objCard.CardID, shopID, ("REFUND " + NUDTotalAmount.Value.ToString("#,##0") + " From " + controllerTran.objCard.CardID), 0, 0, controllerTran.objCard.Saldo, finalbalance, "COMPLETE", "REFUND");
 
                             controllerTran.objTransaction.listtransdet = new List<ClsTransactionDetail>();
+                            controllerTran.objTransaction.UserID =
+                                ClsStaticVariable.controllerUser.objUser.UserID;
+
+                            controllerTran.objTransaction.KodeCabang =
+                                ClsStaticVariable.KodeBranch;   
                             objtransdet.TransactionID = controllerTran.objTransaction.TransactionID;
                             controllerTran.objTransaction.listtransdet.Add(objtransdet);
 
@@ -893,6 +909,11 @@ namespace MilenialPark.Views.Card
                             controllerTran.objTransaction = new ClsTransaction(controllerTran.TransactionID, DateTime.Now, controllerTran.objCard.Saldo, "REFUND", controllerTran.objCard.CardID, shopID, ("BLOCK CARD, REFUND " + controllerTran.objCard.Saldo.ToString("#,##0") + " From " + controllerTran.objCard.CardID), 0, 0, controllerTran.objCard.Saldo, finalbalance, "COMPLETE");
 
                             controllerTran.objTransaction.listtransdet = new List<ClsTransactionDetail>();
+                            controllerTran.objTransaction.UserID =
+                                ClsStaticVariable.controllerUser.objUser.UserID;
+
+                            controllerTran.objTransaction.KodeCabang =
+                                ClsStaticVariable.KodeBranch;
                             objtransdet.TransactionID = controllerTran.objTransaction.TransactionID;
                             controllerTran.objTransaction.listtransdet.Add(objtransdet);
 
@@ -995,6 +1016,11 @@ namespace MilenialPark.Views.Card
                     controllerTran.objTransaction = new ClsTransaction(controllerTran.TransactionID, DateTime.Now, NUDTotalAmount.Value, cmbPaymentType.Text, controllerTran.objCard.CardID, parentfrm.lblShopID.Text, ("REFUND " + NUDTotalAmount.Value.ToString("#,##0") + " to " + controllerTran.objCard.CardID + " By " + cmbPaymentType.Text), Convert.ToDecimal(lblPaymentValue.Text), 0, controllerTran.objCard.Saldo, finalbalance, "COMPLETE", "TOP-UP");
 
                     controllerTran.objTransaction.listtransdet = new List<ClsTransactionDetail>();
+                    controllerTran.objTransaction.UserID =
+                        ClsStaticVariable.controllerUser.objUser.UserID;
+
+                    controllerTran.objTransaction.KodeCabang =
+                        ClsStaticVariable.KodeBranch;
                     objtransdet.TransactionID = controllerTran.objTransaction.TransactionID;
                     objtransdet.Price = Convert.ToDecimal(lblPaymentValue.Text);
                     controllerTran.objTransaction.listtransdet.Add(objtransdet);
@@ -1010,6 +1036,65 @@ namespace MilenialPark.Views.Card
             }
         }
 
-        
+        private void btnReplaceCard_Click(
+    object sender,
+    EventArgs e)
+        {
+            if (!exist ||
+                controllerTran.objCard == null ||
+                string.IsNullOrWhiteSpace(
+                    controllerTran.objCard.CardID))
+            {
+                ClsFungsi.Pesan(
+                    "Silahkan scan / pilih kartu lama terlebih dahulu.",
+                    "INFO"
+                );
+
+                return;
+            }
+
+
+            if (!controllerTran.objCard.Active)
+            {
+                ClsFungsi.Pesan(
+                    "Kartu ini sudah tidak aktif.",
+                    "ERROR"
+                );
+
+                return;
+            }
+
+
+            using (
+                FrmReplaceCard frm =
+                    new FrmReplaceCard(
+                        controllerTran.objCard
+                    ))
+            {
+                if (frm.ShowDialog(this) !=
+                    DialogResult.OK)
+                {
+                    return;
+                }
+
+
+                if (string.IsNullOrWhiteSpace(
+                    frm.NewCardID))
+                {
+                    return;
+                }
+
+
+                CardID =
+                    frm.NewCardID;
+
+                txtCardID.Text =
+                    frm.NewCardID;
+
+                scan();
+
+                txtCardID.Focus();
+            }
+        }
     }
 }

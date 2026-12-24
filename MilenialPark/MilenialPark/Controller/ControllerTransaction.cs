@@ -204,14 +204,129 @@ namespace MilenialPark.Controller
             return ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
         }
 
-        public DataTable getTransaction2(string ShopID, DateTime from, DateTime to, string Value, string Option, string TransactionType)
+        public DataTable getTransaction2(
+    string ShopID,
+    DateTime from,
+    DateTime to,
+    string Value,
+    string Option,
+    string TransactionType,
+    string UserID)
         {
-            query = $" Select TR.TransactionID, TR.KodeCabang, BR.NamaCabang , TR.TransactionDate, TR.TotalAmount, TR.PaymentType, TR.CardID, TR.ShopID, TR.TransactionStatus, TR.TransactionType , TR.Remarks, " +
-                    " TR.Subtotal, TR.InitialBalance, TR.FInalBalance from WHNPOS.dbo.Transaksi as TR left join WHNPOS.dbo.TblCabang as BR on TR.KodeCabang = BR.KodeCabang  " +
-                    $" where TR.ShopID = {ClsFungsi.C2Q(ShopID)} and TR.TransactionType like {ClsFungsi.C2Q(TransactionType)} " +
-                    $" and TR.TransactionDate >= {ClsFungsi.C2QTime(Convert.ToDateTime(from.ToString("dd/M/yyyy HH:mm:ss tt")))} and TR.TransactionDate <= {ClsFungsi.C2QTime(Convert.ToDateTime(to.ToString("dd/M/yyyy HH:mm:ss tt")))} and TR.{Option} like '%{Value}%' " +
-                    " Order By TR.TransactionDate desc;";
-            return ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
+            string shopFilter = "";
+            string userFilter = "";
+
+            if (!string.IsNullOrWhiteSpace(ShopID) &&
+                !string.Equals(
+                    ShopID,
+                    "ALL",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                shopFilter =
+                    " AND TR.ShopID = " +
+                    ClsFungsi.C2Q(ShopID) + " ";
+            }
+
+            if (!string.IsNullOrWhiteSpace(UserID) &&
+                !string.Equals(
+                    UserID,
+                    "ALL",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                userFilter =
+                    " AND ISNULL(TR.UserID, '') = " +
+                    ClsFungsi.C2Q(UserID) + " ";
+            }
+
+            query =
+                "SELECT " +
+                "TR.TransactionID, " +
+                "TR.KodeCabang, " +
+                "BR.NamaCabang, " +
+                "TR.TransactionDate, " +
+                "TR.TotalAmount, " +
+                "TR.PaymentType, " +
+                "TR.CardID, " +
+                "TR.ShopID, " +
+                "TR.UserID, " +
+                "TR.TransactionStatus, " +
+                "TR.TransactionType, " +
+                "TR.Remarks, " +
+                "TR.Subtotal, " +
+                "TR.InitialBalance, " +
+                "TR.FinalBalance " +
+
+                "FROM WHNPOS.dbo.Transaksi TR " +
+
+                "LEFT JOIN WHNPOS.dbo.TblCabang BR " +
+                "ON TR.KodeCabang = BR.KodeCabang " +
+
+                "WHERE 1 = 1 " +
+
+                shopFilter +
+
+                "AND TR.TransactionType LIKE " +
+                ClsFungsi.C2Q(TransactionType) + " " +
+
+                "AND TR.TransactionDate >= " +
+                ClsFungsi.C2QTime(from) + " " +
+
+                "AND TR.TransactionDate <= " +
+                ClsFungsi.C2QTime(to) + " " +
+
+                "AND TR." + Option + " LIKE " +
+                ClsFungsi.C2Q("%" + Value + "%") + " " +
+
+                userFilter +
+
+                "ORDER BY TR.TransactionDate DESC";
+
+            return ClsStaticVariable.objConnection
+                .objsqlconnection
+                .Filldatatable(query);
+        }
+
+        public DataTable GetTransactionUserList(
+    string shopID)
+        {
+            string shopFilter = "";
+
+            if (!string.IsNullOrWhiteSpace(shopID) &&
+                !string.Equals(
+                    shopID,
+                    "ALL",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                shopFilter =
+                    " AND ShopID = " +
+                    ClsFungsi.C2Q(shopID) + " ";
+            }
+
+            query =
+                "SELECT DISTINCT " +
+                "ISNULL(UserID, '') AS UserID " +
+                "FROM WHNPOS.dbo.Transaksi " +
+                "WHERE ISNULL(UserID, '') <> '' " +
+                shopFilter +
+                "ORDER BY UserID";
+
+            return ClsStaticVariable.objConnection
+                .objsqlconnection
+                .Filldatatable(query);
+        }
+
+        public DataTable GetTransactionShopList()
+        {
+            query =
+                "SELECT DISTINCT " +
+                "ISNULL(ShopID, '') AS ShopID " +
+                "FROM WHNPOS.dbo.Transaksi " +
+                "WHERE ISNULL(ShopID, '') <> '' " +
+                "ORDER BY ShopID";
+
+            return ClsStaticVariable.objConnection
+                .objsqlconnection
+                .Filldatatable(query);
         }
 
         public DataTable gettransactionDetail (string TransactionID)
@@ -1206,10 +1321,33 @@ namespace MilenialPark.Controller
 
                 // Insert Transaksi 
                 ClsStaticVariable.sukses = false;
-                query = " Insert Into WHNPOS.dbo.Transaksi " +
-                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType) " +
-                        " values " +
-                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'COMPLETE', {ClsFungsi.C2Q(trans.TransactionType)})";
+                //query = " Insert Into WHNPOS.dbo.Transaksi " +
+                //        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType) " +
+                //        " values " +
+                //        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'COMPLETE', {ClsFungsi.C2Q(trans.TransactionType)})";
+
+
+                query = " INSERT INTO WHNPOS.dbo.Transaksi " +
+                        " (TransactionID, TransactionDate, TotalAmount, " +
+                        " PaymentType, CardID, ShopID, Remarks, Subtotal, " +
+                        " PPN, InitialBalance, FinalBalance, TransactionStatus, " +
+                        " TransactionType, KodeCabang, UserID) " +
+                        " VALUES " +
+                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, " +
+                        $" GETDATE(), " +
+                        $" {ClsFungsi.C2Q(trans.totalAmount)}, " +
+                        $" {ClsFungsi.C2Q(trans.PaymentType)}, " +
+                        $" {ClsFungsi.C2Q(trans.CardID)}, " +
+                        $" {ClsFungsi.C2Q(trans.ShopId)}, " +
+                        $" {ClsFungsi.C2Q(trans.Remarks)}, " +
+                        $" {ClsFungsi.C2Q(trans.Subtotal)}, " +
+                        $" {ClsFungsi.C2Q(trans.PPN)}, " +
+                        $" {ClsFungsi.C2Q(trans.InitialBalance)}, " +
+                        $" {ClsFungsi.C2Q(trans.finalBalance)}, " +
+                        $" {ClsFungsi.C2Q("COMPLETE")}, " +
+                        $" {ClsFungsi.C2Q(trans.TransactionType)}, " +
+                        $" {ClsFungsi.C2Q(trans.KodeCabang)}, " +
+                        $" {ClsFungsi.C2Q(trans.UserID)})";
 
                 try
                 {
@@ -1358,9 +1496,9 @@ namespace MilenialPark.Controller
                 // Insert Transaksi 
                 ClsStaticVariable.sukses = false;
                 query = " Insert Into WHNPOS.dbo.Transaksi " +
-                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType) " +
+                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType, KodeCabang, UserID) " +
                         " values " +
-                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(-1 * trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'COMPLETE', {ClsFungsi.C2Q(trans.TransactionType)})";
+                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(-1 * trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'COMPLETE', {ClsFungsi.C2Q(trans.TransactionType)}, {ClsFungsi.C2Q(trans.KodeCabang)}, {ClsFungsi.C2Q(trans.UserID)})";
 
                 try
                 {
@@ -1473,9 +1611,9 @@ namespace MilenialPark.Controller
                 //Insert Transaction
                 ClsStaticVariable.sukses = false;
                 query = " Insert Into WHNPOS.dbo.Transaksi " +
-                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType) " +
+                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType, KodeCabang, UserID) " +
                         " values " +
-                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'DONE', {ClsFungsi.C2Q(trans.TransactionType)})";
+                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'DONE', {ClsFungsi.C2Q(trans.TransactionType)},{ClsFungsi.C2Q(trans.KodeCabang)},{ClsFungsi.C2Q(trans.UserID)})";
 
                 try
                 {
@@ -1587,9 +1725,9 @@ namespace MilenialPark.Controller
                 //Insert Transaction
                 ClsStaticVariable.sukses = false;
                 query = " Insert Into WHNPOS.dbo.Transaksi " +
-                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus) " +
+                        " (TransactionID, TransactionDate, TotalAmount, PaymentType, CardID, ShopID, Remarks, Subtotal, PPN, InitialBalance, FinalBalance, TransactionStatus, TransactionType, KodeCabang, UserID) " +
                         " values " +
-                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'DONE')";
+                        $" ({ClsFungsi.C2Q(trans.TransactionID)}, GETDATE() , {ClsFungsi.C2Q(trans.totalAmount)}, {ClsFungsi.C2Q(trans.PaymentType)}, {ClsFungsi.C2Q(trans.CardID)}, {ClsFungsi.C2Q(trans.ShopId)}, {ClsFungsi.C2Q(trans.Remarks)}, {ClsFungsi.C2Q(trans.Subtotal)}, {ClsFungsi.C2Q(trans.PPN)}, {ClsFungsi.C2Q(trans.InitialBalance)}, {ClsFungsi.C2Q(trans.finalBalance)}, 'DONE', {ClsFungsi.C2Q(trans.TransactionType)},{ClsFungsi.C2Q(trans.KodeCabang)},{ClsFungsi.C2Q(trans.UserID)})";
 
                 try
                 {

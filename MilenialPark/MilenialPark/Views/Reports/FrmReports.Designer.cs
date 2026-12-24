@@ -30,6 +30,9 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmReports));
             this.leftpanel = new System.Windows.Forms.Panel();
+            this.btnGenerate = new System.Windows.Forms.Button();
+            this.label10 = new System.Windows.Forms.Label();
+            this.cbxShopID = new System.Windows.Forms.ComboBox();
             this.cbxRoundingMode = new System.Windows.Forms.ComboBox();
             this.lblRound = new System.Windows.Forms.Label();
             this.nudAdjustmentPercentage = new System.Windows.Forms.NumericUpDown();
@@ -51,7 +54,7 @@
             this.label7 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.cbxReportType = new System.Windows.Forms.ComboBox();
-            this.btnSave = new System.Windows.Forms.Button();
+            this.btnViewReport = new System.Windows.Forms.Button();
             this.txtRemarks = new System.Windows.Forms.TextBox();
             this.panellabel1 = new System.Windows.Forms.Panel();
             this.lblNewOrder = new System.Windows.Forms.Label();
@@ -68,6 +71,11 @@
             // 
             // leftpanel
             // 
+            this.leftpanel.AutoScroll = true;
+            this.leftpanel.AutoSize = true;
+            this.leftpanel.Controls.Add(this.btnGenerate);
+            this.leftpanel.Controls.Add(this.label10);
+            this.leftpanel.Controls.Add(this.cbxShopID);
             this.leftpanel.Controls.Add(this.cbxRoundingMode);
             this.leftpanel.Controls.Add(this.lblRound);
             this.leftpanel.Controls.Add(this.nudAdjustmentPercentage);
@@ -89,14 +97,57 @@
             this.leftpanel.Controls.Add(this.label7);
             this.leftpanel.Controls.Add(this.label4);
             this.leftpanel.Controls.Add(this.cbxReportType);
-            this.leftpanel.Controls.Add(this.btnSave);
+            this.leftpanel.Controls.Add(this.btnViewReport);
             this.leftpanel.Controls.Add(this.txtRemarks);
             this.leftpanel.Controls.Add(this.panellabel1);
             this.leftpanel.Dock = System.Windows.Forms.DockStyle.Left;
             this.leftpanel.Location = new System.Drawing.Point(0, 0);
             this.leftpanel.Name = "leftpanel";
-            this.leftpanel.Size = new System.Drawing.Size(404, 731);
+            this.leftpanel.Size = new System.Drawing.Size(391, 731);
             this.leftpanel.TabIndex = 1;
+            // 
+            // btnGenerate
+            // 
+            this.btnGenerate.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnGenerate.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGenerate.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnGenerate.Image = ((System.Drawing.Image)(resources.GetObject("btnGenerate.Image")));
+            this.btnGenerate.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnGenerate.Location = new System.Drawing.Point(203, 586);
+            this.btnGenerate.Name = "btnGenerate";
+            this.btnGenerate.Padding = new System.Windows.Forms.Padding(7);
+            this.btnGenerate.Size = new System.Drawing.Size(130, 54);
+            this.btnGenerate.TabIndex = 89;
+            this.btnGenerate.Text = "Generate";
+            this.btnGenerate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnGenerate.UseVisualStyleBackColor = true;
+            this.btnGenerate.Click += new System.EventHandler(this.btnGenerate_Click);
+            // 
+            // label10
+            // 
+            this.label10.AutoSize = true;
+            this.label10.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label10.Location = new System.Drawing.Point(198, 383);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(65, 21);
+            this.label10.TabIndex = 88;
+            this.label10.Text = "Shop ID";
+            // 
+            // cbxShopID
+            // 
+            this.cbxShopID.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxShopID.Font = new System.Drawing.Font("Segoe UI Light", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbxShopID.FormattingEnabled = true;
+            this.cbxShopID.Items.AddRange(new object[] {
+            "ALL",
+            "WEEKDAY",
+            "WEEKEND",
+            "ACTIVITY",
+            "TOP-UP"});
+            this.cbxShopID.Location = new System.Drawing.Point(201, 407);
+            this.cbxShopID.Name = "cbxShopID";
+            this.cbxShopID.Size = new System.Drawing.Size(184, 29);
+            this.cbxShopID.TabIndex = 87;
             // 
             // cbxRoundingMode
             // 
@@ -347,22 +398,22 @@
             this.cbxReportType.TabIndex = 65;
             this.cbxReportType.SelectedIndexChanged += new System.EventHandler(this.cbxReportType_SelectedIndexChanged);
             // 
-            // btnSave
+            // btnViewReport
             // 
-            this.btnSave.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnSave.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSave.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnSave.Image = ((System.Drawing.Image)(resources.GetObject("btnSave.Image")));
-            this.btnSave.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnSave.Location = new System.Drawing.Point(145, 665);
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Padding = new System.Windows.Forms.Padding(7);
-            this.btnSave.Size = new System.Drawing.Size(188, 54);
-            this.btnSave.TabIndex = 60;
-            this.btnSave.Text = "Generate Report";
-            this.btnSave.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnSave.UseVisualStyleBackColor = true;
-            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            this.btnViewReport.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnViewReport.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnViewReport.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnViewReport.Image = ((System.Drawing.Image)(resources.GetObject("btnViewReport.Image")));
+            this.btnViewReport.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnViewReport.Location = new System.Drawing.Point(175, 665);
+            this.btnViewReport.Name = "btnViewReport";
+            this.btnViewReport.Padding = new System.Windows.Forms.Padding(7);
+            this.btnViewReport.Size = new System.Drawing.Size(158, 54);
+            this.btnViewReport.TabIndex = 60;
+            this.btnViewReport.Text = "View Report";
+            this.btnViewReport.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnViewReport.UseVisualStyleBackColor = true;
+            this.btnViewReport.Click += new System.EventHandler(this.btnViewReport_Click);
             // 
             // txtRemarks
             // 
@@ -381,7 +432,7 @@
             this.panellabel1.Dock = System.Windows.Forms.DockStyle.Top;
             this.panellabel1.Location = new System.Drawing.Point(0, 0);
             this.panellabel1.Name = "panellabel1";
-            this.panellabel1.Size = new System.Drawing.Size(404, 51);
+            this.panellabel1.Size = new System.Drawing.Size(391, 51);
             this.panellabel1.TabIndex = 17;
             // 
             // lblNewOrder
@@ -400,9 +451,9 @@
             this.rightpanel.Controls.Add(this.crViewer);
             this.rightpanel.Controls.Add(this.panel1);
             this.rightpanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.rightpanel.Location = new System.Drawing.Point(404, 0);
+            this.rightpanel.Location = new System.Drawing.Point(391, 0);
             this.rightpanel.Name = "rightpanel";
-            this.rightpanel.Size = new System.Drawing.Size(822, 731);
+            this.rightpanel.Size = new System.Drawing.Size(835, 731);
             this.rightpanel.TabIndex = 2;
             // 
             // crViewer
@@ -413,7 +464,7 @@
             this.crViewer.Dock = System.Windows.Forms.DockStyle.Fill;
             this.crViewer.Location = new System.Drawing.Point(0, 51);
             this.crViewer.Name = "crViewer";
-            this.crViewer.Size = new System.Drawing.Size(822, 680);
+            this.crViewer.Size = new System.Drawing.Size(835, 680);
             this.crViewer.TabIndex = 0;
             // 
             // panel1
@@ -423,7 +474,7 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(822, 51);
+            this.panel1.Size = new System.Drawing.Size(835, 51);
             this.panel1.TabIndex = 5;
             // 
             // label13
@@ -455,6 +506,7 @@
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -463,7 +515,7 @@
         private System.Windows.Forms.Panel leftpanel;
         public System.Windows.Forms.Label label4;
         public System.Windows.Forms.ComboBox cbxReportType;
-        private System.Windows.Forms.Button btnSave;
+        private System.Windows.Forms.Button btnViewReport;
         private System.Windows.Forms.Panel panellabel1;
         public System.Windows.Forms.Label lblNewOrder;
         private System.Windows.Forms.DateTimePicker dtpTo;
@@ -490,5 +542,8 @@
         private System.Windows.Forms.NumericUpDown nudAdjustmentPercentage;
         private System.Windows.Forms.CheckBox chkAdjustedReport;
         public System.Windows.Forms.Label lblAdjustment;
+        public System.Windows.Forms.Label label10;
+        public System.Windows.Forms.ComboBox cbxShopID;
+        private System.Windows.Forms.Button btnGenerate;
     }
 }

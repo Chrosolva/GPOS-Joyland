@@ -35,6 +35,10 @@
             this.leftbottompanel = new System.Windows.Forms.Panel();
             this.dgvTransTiket = new System.Windows.Forms.DataGridView();
             this.leftuppanel = new System.Windows.Forms.Panel();
+            this.label5 = new System.Windows.Forms.Label();
+            this.cbxShopID = new System.Windows.Forms.ComboBox();
+            this.label3 = new System.Windows.Forms.Label();
+            this.cbxUserID = new System.Windows.Forms.ComboBox();
             this.btnChkTicket = new System.Windows.Forms.Button();
             this.btnPreview = new System.Windows.Forms.Button();
             this.label4 = new System.Windows.Forms.Label();
@@ -59,7 +63,7 @@
             this.lblNewOrder = new System.Windows.Forms.Label();
             this.rightpanel = new System.Windows.Forms.Panel();
             this.rightbottompanel = new System.Windows.Forms.Panel();
-            this.dgvTransTiketDetail = new System.Windows.Forms.DataGridView();
+            this.dgvTransactionDetail = new System.Windows.Forms.DataGridView();
             this.rightuppanel = new System.Windows.Forms.Panel();
             this.panel1 = new System.Windows.Forms.Panel();
             this.lblDetailRow = new System.Windows.Forms.Label();
@@ -71,7 +75,7 @@
             this.panellabel1.SuspendLayout();
             this.rightpanel.SuspendLayout();
             this.rightbottompanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvTransTiketDetail)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTransactionDetail)).BeginInit();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -122,6 +126,10 @@
             // 
             // leftuppanel
             // 
+            this.leftuppanel.Controls.Add(this.label5);
+            this.leftuppanel.Controls.Add(this.cbxShopID);
+            this.leftuppanel.Controls.Add(this.label3);
+            this.leftuppanel.Controls.Add(this.cbxUserID);
             this.leftuppanel.Controls.Add(this.btnChkTicket);
             this.leftuppanel.Controls.Add(this.btnPreview);
             this.leftuppanel.Controls.Add(this.label4);
@@ -147,6 +155,62 @@
             this.leftuppanel.Name = "leftuppanel";
             this.leftuppanel.Size = new System.Drawing.Size(1311, 156);
             this.leftuppanel.TabIndex = 18;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label5.Location = new System.Drawing.Point(845, 74);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(46, 21);
+            this.label5.TabIndex = 80;
+            this.label5.Text = "Shop";
+            // 
+            // cbxShopID
+            // 
+            this.cbxShopID.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxShopID.Font = new System.Drawing.Font("Segoe UI Light", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbxShopID.FormattingEnabled = true;
+            this.cbxShopID.Items.AddRange(new object[] {
+            "ALL",
+            "WEEKDAY",
+            "WEEKEND",
+            "TOP-UP",
+            "ACTIVITY",
+            "VOID"});
+            this.cbxShopID.Location = new System.Drawing.Point(839, 103);
+            this.cbxShopID.Name = "cbxShopID";
+            this.cbxShopID.Size = new System.Drawing.Size(108, 29);
+            this.cbxShopID.TabIndex = 79;
+            this.cbxShopID.SelectedIndexChanged += new System.EventHandler(this.cbxShopID_SelectedIndexChanged);
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Location = new System.Drawing.Point(845, 6);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(42, 21);
+            this.label3.TabIndex = 78;
+            this.label3.Text = "User";
+            // 
+            // cbxUserID
+            // 
+            this.cbxUserID.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxUserID.Font = new System.Drawing.Font("Segoe UI Light", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cbxUserID.FormattingEnabled = true;
+            this.cbxUserID.Items.AddRange(new object[] {
+            "ALL",
+            "WEEKDAY",
+            "WEEKEND",
+            "TOP-UP",
+            "ACTIVITY",
+            "VOID"});
+            this.cbxUserID.Location = new System.Drawing.Point(839, 35);
+            this.cbxUserID.Name = "cbxUserID";
+            this.cbxUserID.Size = new System.Drawing.Size(108, 29);
+            this.cbxUserID.TabIndex = 77;
+            this.cbxUserID.SelectedIndexChanged += new System.EventHandler(this.cbxUserID_SelectedIndexChanged);
             // 
             // btnChkTicket
             // 
@@ -189,7 +253,7 @@
             // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(737, 74);
+            this.label4.Location = new System.Drawing.Point(730, 74);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(42, 21);
             this.label4.TabIndex = 74;
@@ -207,7 +271,7 @@
             "TOP-UP",
             "ACTIVITY",
             "VOID"});
-            this.cbxTransType.Location = new System.Drawing.Point(731, 103);
+            this.cbxTransType.Location = new System.Drawing.Point(724, 103);
             this.cbxTransType.Name = "cbxTransType";
             this.cbxTransType.Size = new System.Drawing.Size(108, 29);
             this.cbxTransType.TabIndex = 73;
@@ -309,7 +373,7 @@
             // 
             this.label9.AutoSize = true;
             this.label9.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label9.Location = new System.Drawing.Point(851, 74);
+            this.label9.Location = new System.Drawing.Point(954, 74);
             this.label9.Name = "label9";
             this.label9.Size = new System.Drawing.Size(45, 21);
             this.label9.TabIndex = 45;
@@ -323,7 +387,7 @@
             this.btnFilter.Font = new System.Drawing.Font("Segoe UI Light", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnFilter.ForeColor = System.Drawing.Color.Gray;
             this.btnFilter.Image = ((System.Drawing.Image)(resources.GetObject("btnFilter.Image")));
-            this.btnFilter.Location = new System.Drawing.Point(855, 95);
+            this.btnFilter.Location = new System.Drawing.Point(958, 98);
             this.btnFilter.Name = "btnFilter";
             this.btnFilter.Padding = new System.Windows.Forms.Padding(7);
             this.btnFilter.Size = new System.Drawing.Size(45, 44);
@@ -381,7 +445,7 @@
             this.btnDelete.ForeColor = System.Drawing.Color.White;
             this.btnDelete.Image = ((System.Drawing.Image)(resources.GetObject("btnDelete.Image")));
             this.btnDelete.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnDelete.Location = new System.Drawing.Point(783, 6);
+            this.btnDelete.Location = new System.Drawing.Point(650, 3);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Padding = new System.Windows.Forms.Padding(7);
             this.btnDelete.Size = new System.Drawing.Size(113, 54);
@@ -466,7 +530,7 @@
             // 
             // rightbottompanel
             // 
-            this.rightbottompanel.Controls.Add(this.dgvTransTiketDetail);
+            this.rightbottompanel.Controls.Add(this.dgvTransactionDetail);
             this.rightbottompanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.rightbottompanel.Location = new System.Drawing.Point(0, 37);
             this.rightbottompanel.Name = "rightbottompanel";
@@ -474,12 +538,12 @@
             this.rightbottompanel.Size = new System.Drawing.Size(1311, 259);
             this.rightbottompanel.TabIndex = 5;
             // 
-            // dgvTransTiketDetail
+            // dgvTransactionDetail
             // 
-            this.dgvTransTiketDetail.AllowUserToAddRows = false;
-            this.dgvTransTiketDetail.AllowUserToDeleteRows = false;
-            this.dgvTransTiketDetail.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.DisplayedCells;
-            this.dgvTransTiketDetail.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvTransactionDetail.AllowUserToAddRows = false;
+            this.dgvTransactionDetail.AllowUserToDeleteRows = false;
+            this.dgvTransactionDetail.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.DisplayedCells;
+            this.dgvTransactionDetail.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle4.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -487,14 +551,14 @@
             dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(72)))), ((int)(((byte)(115)))));
             dataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvTransTiketDetail.DefaultCellStyle = dataGridViewCellStyle4;
-            this.dgvTransTiketDetail.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvTransTiketDetail.Location = new System.Drawing.Point(10, 10);
-            this.dgvTransTiketDetail.Name = "dgvTransTiketDetail";
-            this.dgvTransTiketDetail.ReadOnly = true;
-            this.dgvTransTiketDetail.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvTransTiketDetail.Size = new System.Drawing.Size(1291, 239);
-            this.dgvTransTiketDetail.TabIndex = 19;
+            this.dgvTransactionDetail.DefaultCellStyle = dataGridViewCellStyle4;
+            this.dgvTransactionDetail.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvTransactionDetail.Location = new System.Drawing.Point(10, 10);
+            this.dgvTransactionDetail.Name = "dgvTransactionDetail";
+            this.dgvTransactionDetail.ReadOnly = true;
+            this.dgvTransactionDetail.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvTransactionDetail.Size = new System.Drawing.Size(1291, 239);
+            this.dgvTransactionDetail.TabIndex = 19;
             // 
             // rightuppanel
             // 
@@ -554,7 +618,7 @@
             this.panellabel1.PerformLayout();
             this.rightpanel.ResumeLayout(false);
             this.rightbottompanel.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvTransTiketDetail)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTransactionDetail)).EndInit();
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.ResumeLayout(false);
@@ -572,7 +636,7 @@
         private System.Windows.Forms.Panel panel1;
         public System.Windows.Forms.Label label13;
         private System.Windows.Forms.Panel rightbottompanel;
-        private System.Windows.Forms.DataGridView dgvTransTiketDetail;
+        private System.Windows.Forms.DataGridView dgvTransactionDetail;
         private System.Windows.Forms.Panel rightuppanel;
         private System.Windows.Forms.Panel leftuppanel;
         public System.Windows.Forms.Label label4;
@@ -596,5 +660,9 @@
         private System.Windows.Forms.Button btnPreview;
         private System.Windows.Forms.Button btnChkTicket;
         public System.Windows.Forms.Label lblDetailRow;
+        public System.Windows.Forms.Label label3;
+        public System.Windows.Forms.ComboBox cbxUserID;
+        public System.Windows.Forms.Label label5;
+        public System.Windows.Forms.ComboBox cbxShopID;
     }
 }

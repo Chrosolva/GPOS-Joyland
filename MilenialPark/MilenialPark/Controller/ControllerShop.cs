@@ -83,19 +83,25 @@ namespace MilenialPark.Controller
             }
         }
 
-        public bool checkCashier(string UserID)
+        public bool checkCashier(string userID)
         {
-            query = $"Select * from WHNPOS.dbo.Shop where UserID = {ClsFungsi.C2Q(UserID)} and (ShopID like 'CSHR%' or ShopID like 'ADMCR%' and MainProduct like '%Top Up%')";
-            dt = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
+            query =
+                "SELECT * " +
+                "FROM WHNPOS.dbo.Shop " +
+                "WHERE UserID = " +
+                ClsFungsi.C2Q(userID) + " " +
+                "AND (" +
+                "    ShopID LIKE 'CSHR%' " +
+                "    OR ShopID LIKE 'ADMCR%'" +
+                ") " +
+                "AND MainProduct LIKE '%Top Up%'";
 
-            if (dt.Rows.Count > 0)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            dt =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            return dt.Rows.Count > 0;
         }
 
         public bool checkCashier2(string UserID)
@@ -221,7 +227,13 @@ namespace MilenialPark.Controller
 
         public void getcashier(string UserID)
         {
-            query = "Select * from WHNPOS.dbo.Shop where UserID = " + ClsFungsi.C2Q(UserID) + "and MainProduct like '%Top Up%'";
+            //query = "Select * from WHNPOS.dbo.Shop where UserID = " + ClsFungsi.C2Q(UserID) + "and MainProduct like '%Top Up%'";
+            query =
+    "SELECT * " +
+    "FROM WHNPOS.dbo.Shop " +
+    "WHERE UserID = " +
+    ClsFungsi.C2Q(UserID) + " " +
+    "AND MainProduct LIKE '%Top Up%'";
             dt = ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
             if(dt.Rows.Count != 0)
             {
@@ -288,16 +300,47 @@ namespace MilenialPark.Controller
             objShopItemTiket = new ClsShopItemTiket(ItemID, ShopID, ItemName, Price, Itemdesc, ImageFilePath, Category, Waktubermain, Toleransi);
         }
 
-        public DataTable getShopItem(string ShopID)
+        public DataTable getShopItem(string shopID)
         {
-            query = "Select ItemID, ItemName, Price, ItemDesc, ImageFilePath, Category ,TopUpAmount from WHNPOS.dbo.ShopItem where ShopID = " + ClsFungsi.C2Q(ShopID) + $" and ItemID like '{ShopID + "_SI%"}'";
-            return ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
+            query =
+                "SELECT " +
+                "    ItemID, " +
+                "    ItemName, " +
+                "    Price, " +
+                "    ItemDesc, " +
+                "    ImageFilePath, " +
+                "    Category, " +
+                "    TopUpAmount " +
+                "FROM WHNPOS.dbo.ShopItem " +
+                "WHERE ShopID = " +
+                ClsFungsi.C2Q(shopID) + " " +
+                "AND ISNULL(Category, '') LIKE '%TOPUP%' " +
+                "ORDER BY ItemID";
+
+            return ClsStaticVariable.objConnection
+                .objsqlconnection
+                .Filldatatable(query);
         }
 
-        public DataTable getShopItemActivity(string ShopID)
+        public DataTable getShopItemActivity(string shopID)
         {
-            query = "Select ItemID, ItemName, Price, ItemDesc, ImageFilePath, Category from WHNPOS.dbo.ShopItem where ShopID = " + ClsFungsi.C2Q(ShopID) + $" and ItemID like '{ShopID + "_AC%"}'";
-            return ClsStaticVariable.objConnection.objsqlconnection.Filldatatable(query);
+            query =
+                "SELECT " +
+                "    ItemID, " +
+                "    ItemName, " +
+                "    Price, " +
+                "    ItemDesc, " +
+                "    ImageFilePath, " +
+                "    Category " +
+                "FROM WHNPOS.dbo.ShopItem " +
+                "WHERE ShopID = " +
+                ClsFungsi.C2Q(shopID) + " " +
+                "AND ISNULL(Category, '') NOT LIKE '%TOPUP%' " +
+                "ORDER BY ItemID";
+
+            return ClsStaticVariable.objConnection
+                .objsqlconnection
+                .Filldatatable(query);
         }
 
         public DataTable getShopItemTiket(string ShopID)
@@ -894,6 +937,24 @@ namespace MilenialPark.Controller
             {
                 return " Data Item Toko Gagal diHapus !!! error Message = " + e.Message;
             }
+        }
+
+        public DataTable getListShop()
+        {
+            query =
+                "SELECT " +
+                "ShopID, " +
+                "ShopName, " +
+                "MainProduct, " +
+                "UserID, " +
+                "ShopStatus " +
+                "FROM WHNPOS.dbo.Shop " +
+                "WHERE ISNULL(ShopStatus, '') <> 'INACTIVE' " +
+                "ORDER BY ShopName, ShopID";
+
+            return ClsStaticVariable.objConnection
+                .objsqlconnection
+                .Filldatatable(query);
         }
 
         #endregion
