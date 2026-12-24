@@ -1207,13 +1207,14 @@ GROUP BY
             if (reportType == 0 || reportType == 2)
             {
                 query = $@"
-            SELECT X.*
-            {source}
-            ORDER BY
-                M.DisplaySequence,
-                X.TransactionDate,
-                X.TransactionID,
-                X.NoUrut";
+                    SELECT
+                        X.*,
+                        M.DisplayTransactionID AS DisplayTransactionID
+                    {source}
+                    ORDER BY
+                        M.DisplaySequence,
+                        X.TransactionDate,
+                        X.NoUrut";
 
                 datasetName = "GetUnionTransaction";
             }
@@ -1222,7 +1223,8 @@ GROUP BY
             {
                 query = $@"
             SELECT
-                X.TransactionID,
+                 X.TransactionID,
+                MAX(M.DisplayTransactionID) AS DisplayTransactionID,
                 X.PaymentType,
                 X.CardID,
                 X.UserID,
@@ -1245,6 +1247,7 @@ GROUP BY
                 X.Price,
                 X.Remarks
             ORDER BY
+                MIN(M.DisplaySequence),
                 X.TransactionID,
                 X.ItemName";
 
@@ -1278,10 +1281,29 @@ GROUP BY
                 datasetName = "GetSummaryTransaction";
             }
 
+
             DataTable result =
                 ClsStaticVariable.objConnection
                     .objsqlconnection
                     .Filldatatable(query);
+
+            // Untuk laporan Detail dan Group,
+            // gunakan nomor simulasi pada dataset Crystal Reports.
+            if (result.Columns.Contains("DisplayTransactionID") &&
+                result.Columns.Contains("TransactionID"))
+            {
+                foreach (DataRow row in result.Rows)
+                {
+                    if (row["DisplayTransactionID"] != DBNull.Value)
+                    {
+                        row["TransactionID"] =
+                            Convert.ToString(row["DisplayTransactionID"]);
+                    }
+                }
+
+                // Kolom tambahan tidak diperlukan di template .rpt.
+                result.Columns.Remove("DisplayTransactionID");
+            }
 
             result.TableName = datasetName;
 
@@ -1289,6 +1311,7 @@ GROUP BY
             reportData.Tables.Add(result);
 
             return reportData;
+
         }
 
 

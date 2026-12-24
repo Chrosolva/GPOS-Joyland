@@ -123,6 +123,17 @@ namespace MilenialPark.Views.Reports
             dtpTo.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 23, 59, 59);
             cbxReportType.SelectedIndex = 0;
 
+            crViewer.ShowParameterPanelButton = false;
+            crViewer.ToolPanelView =
+                CrystalDecisions.Windows.Forms.ToolPanelViewType.None;
+
+            crViewer.ReuseParameterValuesOnRefresh = true;
+
+            crViewer.ShowParameterPanelButton = false;
+
+            crViewer.ToolPanelView =
+                CrystalDecisions.Windows.Forms.ToolPanelViewType.None;
+
             SetupRoundingMode();
             SetupAdjustmentAccess();
         }
@@ -552,27 +563,44 @@ namespace MilenialPark.Views.Reports
                     );
                 }
 
+
+
+                // =====================================================
+                // CRYSTAL REPORT VIEWER
+                // =====================================================
+
+                // Lepaskan report sebelumnya.
+                crViewer.ReportSource = null;
+
+                // Jangan meminta parameter ulang saat refresh.
+                crViewer.ReuseParameterValuesOnRefresh = true;
+
+                // Sembunyikan panel parameter.
+                crViewer.ShowParameterPanelButton = false;
+                crViewer.ToolPanelView =
+                    CrystalDecisions.Windows.Forms.ToolPanelViewType.None;
+
+                // Isi dataset yang sudah dibaca dari SQL.
                 newReport.SetDataSource(ds);
 
+                // Isi seluruh parameter sebelum memasang report.
                 newReport.SetParameterValue("StartDate", from);
                 newReport.SetParameterValue("EndDate", displayTo);
 
-                string reportTitle = txtReportTitle.Text;
+                // Title tetap asli, baik Actual maupun Adjusted.
+                newReport.SetParameterValue(
+                    "Title",
+                    txtReportTitle.Text
+                );
 
-                if (isAdjusted)
-                {
-                    reportTitle =
-                        "SIMULASI / ADJUSTED - BUKAN DATA AKTUAL | " +
-                        reportTitle +
-                        " | Batch: " +
-                        currentAdjustedBatchId.Value;
-                }
+                // Tampilkan report.
+                reportDoc = newReport;
+                crViewer.ReportSource = reportDoc;
 
-                newReport.SetParameterValue("Title", reportTitle);
+                // PENTING:
+                // Jangan panggil crViewer.RefreshReport() di sini.
 
-                crViewer.ReportSource = null;
-                crViewer.ReportSource = newReport;
-                crViewer.RefreshReport();
+
             }
             catch (Exception ex)
             {
