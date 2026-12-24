@@ -1005,6 +1005,7 @@ GROUP BY
         }
 
 
+
         public Guid GenerateAdjustedBatch(
             DateTime start,
             DateTime end,
@@ -1017,32 +1018,92 @@ GROUP BY
             string remarks,
             string createdBy)
         {
-            string sql = $@"
-        EXEC WHNPOS.dbo.GenerateAdjustedReportBatch
-            @StartDate = {ClsFungsi.C2QTime(start)},
-            @EndDate = {ClsFungsi.C2QTime(end)},
-            @Percentage = {ClsFungsi.C2Q(percentage)},
-            @ReportCategory = {ClsFungsi.C2Q(category)},
-            @TransactionType = {ClsFungsi.C2Q(transactionType)},
-            @PaymentType = {ClsFungsi.C2Q(paymentType)},
-            @ShopID = {ClsFungsi.C2Q(shopID)},
-            @UserID = {ClsFungsi.C2Q(userID)},
-            @Remarks = {ClsFungsi.C2Q(remarks)},
-            @CreatedBy = {ClsFungsi.C2Q(createdBy)}";
+            string connectionString =
+                ClsStaticVariable.objConnection.connectionstring;
 
-            DataTable result =
-                ClsStaticVariable.objConnection
-                    .objsqlconnection
-                    .Filldatatable(sql);
-
-            if (result == null || result.Rows.Count == 0)
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                throw new Exception(
-                    "Database tidak mengembalikan Batch ID."
+                throw new InvalidOperationException(
+                    "Connection string WHNPOS belum tersedia."
                 );
             }
 
-            return Guid.Parse(result.Rows[0]["BatchID"].ToString());
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(
+                "dbo.GenerateAdjustedReportBatch", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandTimeout = 120;
+
+                cmd.Parameters.Add(
+                    "@StartDate", SqlDbType.DateTime2
+                ).Value = start;
+
+                cmd.Parameters.Add(
+                    "@EndDate", SqlDbType.DateTime2
+                ).Value = end;
+
+                SqlParameter percentParam = cmd.Parameters.Add(
+                    "@Percentage", SqlDbType.Decimal
+                );
+
+                percentParam.Precision = 5;
+                percentParam.Scale = 2;
+                percentParam.Value = percentage;
+
+                cmd.Parameters.Add(
+                    "@ReportCategory", SqlDbType.VarChar, 20
+                ).Value = category;
+
+                cmd.Parameters.Add(
+                    "@TransactionType", SqlDbType.NVarChar, 100
+                ).Value = transactionType ?? "%%";
+
+                cmd.Parameters.Add(
+                    "@PaymentType", SqlDbType.NVarChar, 100
+                ).Value = paymentType ?? "%%";
+
+                cmd.Parameters.Add(
+                    "@ShopID", SqlDbType.NVarChar, 100
+                ).Value = shopID ?? "%%";
+
+                cmd.Parameters.Add(
+                    "@UserID", SqlDbType.NVarChar, 100
+                ).Value = userID ?? "%%";
+
+                cmd.Parameters.Add(
+                    "@Remarks", SqlDbType.NVarChar, 500
+                ).Value = remarks ?? "%%";
+
+                cmd.Parameters.Add(
+                    "@CreatedBy", SqlDbType.NVarChar, 100
+                ).Value = createdBy ?? "";
+
+                DataTable result = new DataTable();
+
+                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                {
+                    adapter.Fill(result);
+                }
+
+                if (result.Rows.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        "Stored procedure tidak mengembalikan Batch ID."
+                    );
+                }
+
+                if (!result.Columns.Contains("BatchID"))
+                {
+                    throw new InvalidOperationException(
+                        "Kolom BatchID tidak ditemukan pada hasil Generate."
+                    );
+                }
+
+                return Guid.Parse(
+                    result.Rows[0]["BatchID"].ToString()
+                );
+            }
         }
 
 
