@@ -293,7 +293,7 @@ namespace MilenialPark.Views.Reports
             }
         }
 
-        private void btnSave_Click(object sender, EventArgs e)
+        private void btnViewReport_Click(object sender, EventArgs e)
         {
             try
             {
