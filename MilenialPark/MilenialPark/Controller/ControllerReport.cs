@@ -1005,6 +1005,232 @@ GROUP BY
         }
 
 
+        public Guid GenerateAdjustedBatch(
+            DateTime start,
+            DateTime end,
+            decimal percentage,
+            string category,
+            string transactionType,
+            string paymentType,
+            string shopID,
+            string userID,
+            string remarks,
+            string createdBy)
+        {
+            string sql = $@"
+        EXEC WHNPOS.dbo.GenerateAdjustedReportBatch
+            @StartDate = {ClsFungsi.C2QTime(start)},
+            @EndDate = {ClsFungsi.C2QTime(end)},
+            @Percentage = {ClsFungsi.C2Q(percentage)},
+            @ReportCategory = {ClsFungsi.C2Q(category)},
+            @TransactionType = {ClsFungsi.C2Q(transactionType)},
+            @PaymentType = {ClsFungsi.C2Q(paymentType)},
+            @ShopID = {ClsFungsi.C2Q(shopID)},
+            @UserID = {ClsFungsi.C2Q(userID)},
+            @Remarks = {ClsFungsi.C2Q(remarks)},
+            @CreatedBy = {ClsFungsi.C2Q(createdBy)}";
+
+            DataTable result =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(sql);
+
+            if (result == null || result.Rows.Count == 0)
+            {
+                throw new Exception(
+                    "Database tidak mengembalikan Batch ID."
+                );
+            }
+
+            return Guid.Parse(result.Rows[0]["BatchID"].ToString());
+        }
+
+
+
+        public DataTable GetAdjustedBatchInfo(Guid batchID)
+        {
+            string sql = @"
+        SELECT
+            BatchID,
+            StartDate,
+            EndDate,
+            AdjustmentPercentage,
+            ReportCategory,
+            TransactionTypeFilter,
+            PaymentTypeFilter,
+            ShopIDFilter,
+            UserIDFilter,
+            RemarksFilter,
+            ActualTransactionCount,
+            SelectedTransactionCount
+        FROM WHNPOS.dbo.AdjustedReportBatch
+        WHERE BatchID = @BatchID";
+
+            string connectionString =
+                ClsStaticVariable.objConnection.connectionstring;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
+            {
+                cmd.Parameters.Add(
+                    "@BatchID",
+                    SqlDbType.UniqueIdentifier
+                ).Value = batchID;
+
+                DataTable result = new DataTable();
+
+                using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                {
+                    conn.Open();
+                    adapter.Fill(result);
+                }
+
+                return result;
+            }
+        }
+
+
+
+        public DataSet LoadAdjustedReport(
+            Guid batchID,
+            int reportType)
+        {
+            if (reportType < 0 || reportType > 7)
+            {
+                throw new ArgumentOutOfRangeException(
+                    "reportType",
+                    "Jenis laporan tidak valid."
+                );
+            }
+
+            string id = ClsFungsi.C2Q(batchID.ToString());
+
+            string expectedCategory =
+                (reportType == 0 ||
+                 reportType == 1 ||
+                 reportType == 4 ||
+                 reportType == 6)
+                ? "PENDAPATAN"
+                : "PENJUALAN";
+
+            // Filter kategori adalah pertahanan tambahan:
+            // batch Pendapatan tidak boleh dipakai oleh Penjualan.
+            string category = ClsFungsi.C2Q(expectedCategory);
+
+            string source = $@"
+        FROM WHNPOS.dbo.GetUnionTransaction() X
+        INNER JOIN WHNPOS.dbo.AdjustedReportTransactionMap M
+            ON M.OriginalTransactionID = X.TransactionID
+           AND M.ShopID = X.ShopID
+        INNER JOIN WHNPOS.dbo.AdjustedReportBatch B
+            ON B.BatchID = M.BatchID
+        WHERE M.BatchID = {id}
+          AND M.IsSelected = 1
+          AND B.ReportCategory = {category}
+          AND X.TransactionDate >= B.StartDate
+          AND X.TransactionDate <= B.EndDate
+          AND ISNULL(X.TransactionType, '') LIKE
+              B.TransactionTypeFilter
+          AND ISNULL(X.PaymentType, '') LIKE
+              B.PaymentTypeFilter
+          AND ISNULL(X.ShopID, '') LIKE
+              B.ShopIDFilter
+          AND ISNULL(X.UserID, '') LIKE
+              B.UserIDFilter
+          AND ISNULL(X.Remarks, '') LIKE
+              B.RemarksFilter";
+
+            string datasetName;
+
+            // DETAIL
+            if (reportType == 0 || reportType == 2)
+            {
+                query = $@"
+            SELECT X.*
+            {source}
+            ORDER BY
+                M.DisplaySequence,
+                X.TransactionDate,
+                X.TransactionID,
+                X.NoUrut";
+
+                datasetName = "GetUnionTransaction";
+            }
+            // GROUP
+            else if (reportType == 1 || reportType == 3)
+            {
+                query = $@"
+            SELECT
+                X.TransactionID,
+                X.PaymentType,
+                X.CardID,
+                X.UserID,
+                X.CustomerName,
+                X.TransactionType,
+                X.ItemName,
+                X.Price,
+                SUM(X.Qty) AS Jumlah,
+                SUM(X.Price * X.Qty) AS Subtotal,
+                X.Remarks
+            {source}
+            GROUP BY
+                X.TransactionID,
+                X.PaymentType,
+                X.CardID,
+                X.UserID,
+                X.CustomerName,
+                X.TransactionType,
+                X.ItemName,
+                X.Price,
+                X.Remarks
+            ORDER BY
+                X.TransactionID,
+                X.ItemName";
+
+                datasetName = "GetGroupTransaction";
+            }
+            // SUMMARY DAN SHIFT SUMMARY
+            else
+            {
+                query = $@"
+            SELECT
+                X.TransactionType,
+                X.PaymentType,
+                X.UserID,
+                X.ItemName,
+                X.Price,
+                SUM(X.Qty) AS Jumlah,
+                SUM(X.Price * X.Qty) AS Subtotal
+            {source}
+            GROUP BY
+                X.TransactionType,
+                X.PaymentType,
+                X.UserID,
+                X.ItemName,
+                X.Price
+            ORDER BY
+                X.TransactionType,
+                X.PaymentType,
+                X.UserID,
+                X.ItemName";
+
+                datasetName = "GetSummaryTransaction";
+            }
+
+            DataTable result =
+                ClsStaticVariable.objConnection
+                    .objsqlconnection
+                    .Filldatatable(query);
+
+            result.TableName = datasetName;
+
+            DataSet reportData = new DataSet();
+            reportData.Tables.Add(result);
+
+            return reportData;
+        }
+
+
         #endregion
     }
 }

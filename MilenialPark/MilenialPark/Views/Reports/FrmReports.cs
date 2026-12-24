@@ -42,6 +42,7 @@ namespace MilenialPark.Views.Reports
         public string UserIDVal = "%%";
         public string RemarksVal = "%%";
         public string ShopIDVal = "%%";
+        private Guid? currentAdjustedBatchId = null;
 
         #endregion
         public FrmReports()
@@ -293,65 +294,265 @@ namespace MilenialPark.Views.Reports
             }
         }
 
+
+        private void ValidateCurrentAdjustedBatch(
+            Guid batchID,
+            DateTime from,
+            DateTime to)
+        {
+            DataTable batch =
+                controllerReport.GetAdjustedBatchInfo(batchID);
+
+            if (batch == null || batch.Rows.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    "Batch Adjusted Report tidak ditemukan."
+                );
+            }
+
+            DataRow row = batch.Rows[0];
+
+            string category =
+                cbxReportType.SelectedIndex % 2 == 0
+                    ? "PENDAPATAN"
+                    : "PENJUALAN";
+
+            // Khusus index 0,2,4,5,6,7:
+            // tentukan kategori eksplisit.
+            switch (cbxReportType.SelectedIndex)
+            {
+                case 0:
+                case 1:
+                case 4:
+                case 6:
+                    category = "PENDAPATAN";
+                    break;
+
+                case 2:
+                case 3:
+                case 5:
+                case 7:
+                    category = "PENJUALAN";
+                    break;
+            }
+
+            bool samePeriod =
+                Convert.ToDateTime(row["StartDate"]) == from &&
+                Convert.ToDateTime(row["EndDate"]).Date == to.Date;
+
+            bool samePercentage =
+                Convert.ToDecimal(row["AdjustmentPercentage"]) ==
+                nudAdjustmentPercentage.Value;
+
+            bool sameCategory =
+                string.Equals(
+                    Convert.ToString(row["ReportCategory"]),
+                    category,
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+            Func<string, string, bool> sameFilter = (column, value) =>
+                string.Equals(
+                    Convert.ToString(row[column]) ?? "",
+                    value ?? "",
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+            bool sameFilters =
+                sameFilter("TransactionTypeFilter", TransactionTypeVal) &&
+                sameFilter("PaymentTypeFilter", PaymentTypeVal) &&
+                sameFilter("ShopIDFilter", ShopIDVal) &&
+                sameFilter("UserIDFilter", UserIDVal) &&
+                sameFilter("RemarksFilter", RemarksVal);
+
+            if (!samePeriod ||
+                !samePercentage ||
+                !sameCategory ||
+                !sameFilters)
+            {
+                throw new InvalidOperationException(
+                    "Parameter laporan sudah berubah sejak Generate.\n\n" +
+                    "Silakan jalankan Generate ulang."
+                );
+            }
+        }
+
+
+        private void LoadSelectedAdjustedReport(Guid batchID)
+        {
+            int reportType = cbxReportType.SelectedIndex;
+
+            // Ambil dataset berdasarkan jenis laporan.
+            ds = controllerReport.LoadAdjustedReport(
+                batchID,
+                reportType
+            );
+
+            // Crystal Reports menggunakan template yang sama,
+            // tetapi datanya berasal dari transaksi terpilih.
+            switch (reportType)
+            {
+                // DETAIL PENDAPATAN / PENJUALAN
+                case 0:
+                case 2:
+                    reportDoc =
+                        new MilenialPark.Reports
+                            .PrintLaporanDetailPenjualan();
+                    break;
+
+                // GROUP PENDAPATAN / PENJUALAN
+                case 1:
+                case 3:
+                    reportDoc =
+                        new MilenialPark.Reports
+                            .LaporanPenjualan();
+                    break;
+
+                // SUMMARY PENDAPATAN / PENJUALAN
+                case 4:
+                case 5:
+                    reportDoc =
+                        new MilenialPark.Reports
+                            .LaporanSummaryPenjualan();
+                    break;
+
+                // SHIFT SUMMARY PENDAPATAN / PENJUALAN
+                case 6:
+                case 7:
+                    reportDoc =
+                        new MilenialPark.Reports
+                            .PrintShiftSummary();
+                    break;
+
+                default:
+                    throw new InvalidOperationException(
+                        "Jenis laporan tidak dikenali."
+                    );
+            }
+        }
+
+
+
         private void btnViewReport_Click(object sender, EventArgs e)
         {
             try
             {
-                DateTime from =
-                    dtpFrom.Value.Date;
+                btnViewReport.Enabled = false;
 
-                DateTime to =
-                    dtpTo.Value.Date
+                DateTime from = dtpFrom.Value.Date;
+                DateTime to = dtpTo.Value.Date
                     .AddDays(1)
                     .AddSeconds(-1);
 
+                if (from > to)
+                {
+                    throw new InvalidOperationException(
+                        "Tanggal awal tidak boleh melebihi tanggal akhir."
+                    );
+                }
+
+                if (cbxReportType.SelectedIndex < 0)
+                {
+                    throw new InvalidOperationException(
+                        "Silakan pilih jenis laporan."
+                    );
+                }
+
                 setParameter();
 
-                ReportAdjustmentOptions adjustmentOptions =
-                    GetAdjustmentOptions();
+                bool isAdjusted = chkAdjustedReport.Checked;
 
-                LoadSelectedReport(
-                    from,
-                    to
-                );
+                if (isAdjusted)
+                {
+                    if (!currentAdjustedBatchId.HasValue)
+                    {
+                        MessageBox.Show(
+                            "Belum ada batch Adjusted Report.\n\n" +
+                            "Silakan klik Generate terlebih dahulu.",
+                            "Adjusted Report",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information
+                        );
+                        return;
+                    }
 
-                controllerReport.ApplyReportAdjustment(
-                    ds,
-                    adjustmentOptions
-                );
+                    Guid batchID = currentAdjustedBatchId.Value;
 
+                    // Validasi bahwa batch sesuai filter saat ini.
+                    ValidateCurrentAdjustedBatch(batchID, from, to);
+
+                    // Mengambil data berdasarkan transaksi terpilih.
+                    LoadSelectedAdjustedReport(batchID);
+                }
+                else
+                {
+                    // Mode real: seluruh query lama dipertahankan.
+                    LoadSelectedReport(from, to);
+                }
+
+                if (ds == null || ds.Tables.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        "Dataset laporan tidak ditemukan."
+                    );
+                }
+
+                if (reportDoc == null)
+                {
+                    throw new InvalidOperationException(
+                        "Template Crystal Reports tidak ditemukan."
+                    );
+                }
+
+                if (ds.Tables[0].Rows.Count == 0)
+                {
+                    MessageBox.Show(
+                        "Tidak ada data untuk laporan yang dipilih.",
+                        "Informasi",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+                    return;
+                }
+
+                // Gunakan report yang baru diload.
                 reportDoc.SetDataSource(ds);
 
-                reportDoc.SetParameterValue(
-                    "StartDate",
-                    from
-                );
+                reportDoc.SetParameterValue("StartDate", from);
+                reportDoc.SetParameterValue("EndDate", to);
 
-                reportDoc.SetParameterValue(
-                    "EndDate",
-                    to
-                );
+                string reportTitle = txtReportTitle.Text;
 
-                reportDoc.SetParameterValue(
-                    "Title",
-                    txtReportTitle.Text
-                );
+                if (isAdjusted)
+                {
+                    reportTitle =
+                        "[SIMULASI / ADJUSTED - BUKAN DATA AKTUAL] " +
+                        reportTitle +
+                        " | Batch: " +
+                        currentAdjustedBatchId.Value.ToString();
+                }
 
-                crViewer.ReportSource =
-                    reportDoc;
+                reportDoc.SetParameterValue("Title", reportTitle);
 
+                crViewer.ReportSource = null;
+                crViewer.ReportSource = reportDoc;
                 crViewer.Refresh();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    ex.Message,
+                    "Gagal menampilkan laporan.\n\n" + ex.Message,
                     "Report Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
                 );
             }
+            finally
+            {
+                btnViewReport.Enabled = true;
+            }
         }
+
 
         private void LoadSelectedReport(
     DateTime from,
@@ -617,5 +818,73 @@ namespace MilenialPark.Views.Reports
         {
             ApplyRegularUserAdjustmentRule();
         }
+
+
+        private void btnGenerate_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!chkAdjustedReport.Checked)
+                {
+                    MessageBox.Show(
+                        "Centang Adjusted Report terlebih dahulu.",
+                        "Informasi",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+                    return;
+                }
+
+                DateTime from = dtpFrom.Value.Date;
+                DateTime to = dtpTo.Value.Date
+                    .AddDays(1).AddTicks(-1);
+
+                setParameter();
+
+                decimal percentage = nudAdjustmentPercentage.Value;
+
+                string category =
+                    cbxReportType.Text.ToUpperInvariant().Contains("PENDAPATAN")
+                    ? "PENDAPATAN"
+                    : "PENJUALAN";
+
+                string userID =
+                    ClsStaticVariable.controllerUser.objUser.UserID;
+
+                Guid batchId = controllerReport.GenerateAdjustedBatch(
+                    from,
+                    to,
+                    percentage,
+                    category,
+                    TransactionTypeVal,
+                    PaymentTypeVal,
+                    ShopIDVal,
+                    UserIDVal,
+                    RemarksVal,
+                    userID
+                );
+
+                currentAdjustedBatchId = batchId;
+
+                MessageBox.Show(
+                    "Batch simulasi berhasil dibuat.\n\n" +
+                    "Batch ID: " + batchId + "\n\n" +
+                    "Klik View Report untuk menampilkan hasil.",
+                    "Generate Completed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Generate Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
     }
 }

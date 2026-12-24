@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmReports));
             this.leftpanel = new System.Windows.Forms.Panel();
+            this.btnGenerate = new System.Windows.Forms.Button();
             this.label10 = new System.Windows.Forms.Label();
             this.cbxShopID = new System.Windows.Forms.ComboBox();
             this.cbxRoundingMode = new System.Windows.Forms.ComboBox();
@@ -61,7 +62,6 @@
             this.crViewer = new CrystalDecisions.Windows.Forms.CrystalReportViewer();
             this.panel1 = new System.Windows.Forms.Panel();
             this.label13 = new System.Windows.Forms.Label();
-            this.btnGenerate = new System.Windows.Forms.Button();
             this.leftpanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudAdjustmentPercentage)).BeginInit();
             this.panellabel1.SuspendLayout();
@@ -105,6 +105,23 @@
             this.leftpanel.Name = "leftpanel";
             this.leftpanel.Size = new System.Drawing.Size(391, 731);
             this.leftpanel.TabIndex = 1;
+            // 
+            // btnGenerate
+            // 
+            this.btnGenerate.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnGenerate.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGenerate.ForeColor = System.Drawing.Color.OrangeRed;
+            this.btnGenerate.Image = ((System.Drawing.Image)(resources.GetObject("btnGenerate.Image")));
+            this.btnGenerate.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.btnGenerate.Location = new System.Drawing.Point(203, 586);
+            this.btnGenerate.Name = "btnGenerate";
+            this.btnGenerate.Padding = new System.Windows.Forms.Padding(7);
+            this.btnGenerate.Size = new System.Drawing.Size(130, 54);
+            this.btnGenerate.TabIndex = 89;
+            this.btnGenerate.Text = "Generate";
+            this.btnGenerate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnGenerate.UseVisualStyleBackColor = true;
+            this.btnGenerate.Click += new System.EventHandler(this.btnGenerate_Click);
             // 
             // label10
             // 
@@ -469,22 +486,6 @@
             this.label13.Size = new System.Drawing.Size(133, 25);
             this.label13.TabIndex = 35;
             this.label13.Text = "Report Viewer";
-            // 
-            // btnGenerate
-            // 
-            this.btnGenerate.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.btnGenerate.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnGenerate.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnGenerate.Image = ((System.Drawing.Image)(resources.GetObject("btnGenerate.Image")));
-            this.btnGenerate.ImageAlign = System.Drawing.ContentAlignment.BottomLeft;
-            this.btnGenerate.Location = new System.Drawing.Point(203, 586);
-            this.btnGenerate.Name = "btnGenerate";
-            this.btnGenerate.Padding = new System.Windows.Forms.Padding(7);
-            this.btnGenerate.Size = new System.Drawing.Size(130, 54);
-            this.btnGenerate.TabIndex = 89;
-            this.btnGenerate.Text = "Generate";
-            this.btnGenerate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnGenerate.UseVisualStyleBackColor = true;
             // 
             // FrmReports
             // 
